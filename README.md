@@ -72,7 +72,7 @@ npm run notify
 
 ## Деплой Workers
 
-Workflow [`.github/workflows/deploy-workers.yml`](.github/workflows/deploy-workers.yml) на push в `develop`:
+Workflow [`.github/workflows/deploy-worker.yml`](.github/workflows/deploy-worker.yml) на push в `develop`:
 
 1. `npm ci && npm run build`
 2. `wrangler deploy` (Worker `kurjerzy` + static assets из `dist/`)

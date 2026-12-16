@@ -1,7 +1,6 @@
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
-  site: "https://saturnych.github.io",
-  base: "/kurjerzy/",
+  site: "https://kurjerzy.saturnych-d88.workers.dev",
   output: "static",
 });

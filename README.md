@@ -5,8 +5,9 @@
 ## Веб-форма (Cloudflare Workers)
 
 1. Введите трек-номер (например `KJ22001234567`) или откройте `/{TRACK}` напрямую.
-2. Браузер делает `fetch` на same-origin `/api/track` — Worker ходит на kurjerzy.pl, парсит статусы и возвращает JSON.
-3. Таблица статусов рисуется на странице. URL вида `/KJ22001234567` при загрузке сразу запускает поиск.
+2. Браузер делает `fetch` на same-origin `/api/track?lang=…` — Worker ходит на kurjerzy.pl, парсит статусы и возвращает JSON.
+3. Для RU/EN Worker переводит поля статуса и места с польского (Cloudflare Workers AI `m2m100`, запасной вариант — MyMemory).
+4. Таблица статусов рисуется на странице. URL вида `/KJ22001234567` при загрузке сразу запускает поиск.
 
 Сайт: https://kurjerzy.saturnych-d88.workers.dev  
 Пример: https://kurjerzy.saturnych-d88.workers.dev/KJ22002807965

@@ -9,6 +9,10 @@
     // Worker must see /{TRACK} paths (not only /api/*) to rewrite them to index.html
     "run_worker_first": true,
   },
+  // Workers AI: @cf/meta/m2m100-1.2b for PL→RU/EN status text
+  "ai": {
+    "binding": "AI",
+  },
   "observability": {
     "enabled": true,
     "traces": {

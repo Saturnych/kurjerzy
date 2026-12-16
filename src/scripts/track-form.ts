@@ -3,6 +3,8 @@ import {
   trackingUrl,
   type TrackingStatus,
 } from "../lib/parse-statuses";
+import { t, type Locale } from "../lib/i18n";
+import { getActiveLocale, onLocaleChange } from "./ui-chrome";
 
 type TrackApiResponse = {
   trackNumber?: string;
@@ -10,6 +12,19 @@ type TrackApiResponse = {
   statuses?: TrackingStatus[];
   error?: string;
 };
+
+type LastResult =
+  | { kind: "empty" }
+  | { kind: "error"; message: string }
+  | {
+      kind: "success";
+      trackNumber: string;
+      source: string;
+      statuses: TrackingStatus[];
+    }
+  | { kind: "idle" };
+
+let lastResult: LastResult = { kind: "idle" };
 
 function setMeta(
   el: HTMLElement,
@@ -24,6 +39,7 @@ function setMeta(
 function renderTable(
   container: HTMLElement,
   statuses: TrackingStatus[],
+  locale: Locale,
 ): void {
   const rows = formatTableRows(statuses);
   if (rows.length === 0) {
@@ -48,9 +64,9 @@ function renderTable(
       <table>
         <thead>
           <tr>
-            <th>Data</th>
-            <th>Status</th>
-            <th>Miejsce</th>
+            <th>${escapeHtml(t(locale, "colDate"))}</th>
+            <th>${escapeHtml(t(locale, "colStatus"))}</th>
+            <th>${escapeHtml(t(locale, "colPlace"))}</th>
           </tr>
         </thead>
         <tbody>${body}</tbody>
@@ -69,11 +85,13 @@ function escapeHtml(value: string): string {
 }
 
 function apiUrl(trackNumber: string): string {
-  // Always same-origin root — site is served at domain root, not /kurjerzy/.
   return `/api/track?number=${encodeURIComponent(trackNumber)}`;
 }
 
-async function lookup(trackNumber: string): Promise<{
+async function lookup(
+  trackNumber: string,
+  locale: Locale,
+): Promise<{
   statuses: TrackingStatus[];
   source: string;
 }> {
@@ -90,7 +108,8 @@ async function lookup(trackNumber: string): Promise<{
 
   if (!response.ok) {
     throw new Error(
-      payload?.error ?? `Не удалось загрузить статус (${response.status})`,
+      payload?.error ??
+        t(locale, "lookupFailed", { status: response.status }),
     );
   }
 
@@ -98,6 +117,35 @@ async function lookup(trackNumber: string): Promise<{
     statuses: payload?.statuses ?? [],
     source: payload?.source ?? trackingUrl(trackNumber),
   };
+}
+
+function paintResult(
+  meta: HTMLElement,
+  results: HTMLElement,
+  locale: Locale,
+): void {
+  if (lastResult.kind === "idle") {
+    return;
+  }
+  if (lastResult.kind === "empty") {
+    setMeta(meta, "", "info");
+    renderTable(results, [], locale);
+    return;
+  }
+  if (lastResult.kind === "error") {
+    setMeta(meta, lastResult.message, "error");
+    renderTable(results, [], locale);
+    return;
+  }
+
+  renderTable(results, lastResult.statuses, locale);
+  setMeta(
+    meta,
+    t(locale, "found", {
+      count: lastResult.statuses.length,
+      source: lastResult.source,
+    }),
+  );
 }
 
 export function initTrackForm(root: ParentNode = document): void {
@@ -111,39 +159,42 @@ export function initTrackForm(root: ParentNode = document): void {
     return;
   }
 
+  onLocaleChange((locale) => {
+    paintResult(meta, results, locale);
+  });
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    const locale = getActiveLocale();
     const trackNumber = input.value.trim();
     if (!trackNumber) {
-      setMeta(meta, "Введите трек-номер", "error");
-      renderTable(results, []);
+      lastResult = { kind: "error", message: t(locale, "enterTrack") };
+      paintResult(meta, results, locale);
       return;
     }
 
     button.disabled = true;
-    setMeta(meta, "Ищем статусы…");
-    renderTable(results, []);
+    setMeta(meta, t(locale, "searching"));
+    renderTable(results, [], locale);
 
     try {
-      const { statuses, source } = await lookup(trackNumber);
+      const { statuses, source } = await lookup(trackNumber, locale);
       if (statuses.length === 0) {
-        setMeta(
-          meta,
-          `Статусы для ${trackNumber} не найдены. Проверьте номер на ${source}`,
-          "error",
-        );
+        lastResult = {
+          kind: "error",
+          message: t(locale, "notFound", { track: trackNumber, source }),
+        };
+        paintResult(meta, results, locale);
         return;
       }
 
-      renderTable(results, statuses);
-      setMeta(
-        meta,
-        `Найдено ${statuses.length} событий · источник: ${source}`,
-      );
+      lastResult = { kind: "success", trackNumber, source, statuses };
+      paintResult(meta, results, locale);
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Ошибка поиска";
-      setMeta(meta, message, "error");
+        error instanceof Error ? error.message : t(locale, "searchError");
+      lastResult = { kind: "error", message };
+      paintResult(meta, results, locale);
     } finally {
       button.disabled = false;
     }

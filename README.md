@@ -46,7 +46,7 @@ Workflow [`.github/workflows/notify.yml`](.github/workflows/notify.yml) раз �
 | --- | --- |
 | `TRACK_NUMBER` | Трек-номер посылки |
 | `TELEGRAM_BOT_TOKEN` | Токен бота от [@BotFather](https://t.me/BotFather) |
-| `TELEGRAM_CHAT_ID` | Chat ID получателя |
+| `TELEGRAM_CHAT_ID` | Chat ID получателя(ей), через запятую: `111,222,-333` |
 | `CLOUDFLARE_API_TOKEN` | API token с правом Workers Edit |
 | `CLOUDFLARE_ACCOUNT_ID` | ID аккаунта Cloudflare |
 
@@ -55,7 +55,7 @@ Workflow [`.github/workflows/notify.yml`](.github/workflows/notify.yml) раз �
 ```bash
 export TRACK_NUMBER=...
 export TELEGRAM_BOT_TOKEN=...
-export TELEGRAM_CHAT_ID=...
+export TELEGRAM_CHAT_ID=111,222
 npm run notify
 ```
 

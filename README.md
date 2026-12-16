@@ -2,30 +2,28 @@
 
 Трекинг посылок [kurjerzy.pl](https://www.kurjerzy.pl): веб-форма на Astro и cron в GitHub Actions с уведомлением в Telegram при смене статуса.
 
-## Веб-форма (GitHub Pages)
+## Веб-форма (Cloudflare Workers)
 
 1. Введите трек-номер (например `KJ22002807965`).
-2. Страница через `fetch` загружает HTML трекинга через CORS-proxy (GitHub Pages — статика) и показывает таблицу `Data / Status / Miejsce`.
+2. Браузер делает `fetch` на same-origin `/api/track` — Worker ходит на kurjerzy.pl, парсит статусы и возвращает JSON.
+3. Таблица `Data / Status / Miejsce` рисуется на странице.
 
-Сайт после деплоя: `https://saturnych.github.io/kurjerzy/`
-
-По умолчанию используется Cloudflare Worker [`kurjerzy-proxy`](https://kurjerzy-proxy.saturnych-d88.workers.dev/?url=) из [`workers/track-proxy.js`](workers/track-proxy.js) — только `https://www.kurjerzy.pl/t/*`.
+Сайт: `https://kurjerzy.saturnych-d88.workers.dev`
 
 Локально:
 
 ```bash
 npm ci
-npm run dev
+npm run dev          # только Astro UI (API в dev — через wrangler)
+npx wrangler dev     # UI + /api/track на одном origin
 ```
 
-Сборка:
+Сборка и деплой:
 
 ```bash
 npm run build
-npm run preview
+npm run deploy       # нужен Cloudflare login / API token
 ```
-
-Опционально задайте `PUBLIC_CORS_PROXY` на этапе сборки, чтобы сменить proxy-prefix.
 
 ## Telegram-уведомления (каждые 2 часа)
 
@@ -45,8 +43,10 @@ Workflow [`.github/workflows/notify.yml`](.github/workflows/notify.yml) раз �
 | `TRACK_NUMBER` | Трек-номер посылки |
 | `TELEGRAM_BOT_TOKEN` | Токен бота от [@BotFather](https://t.me/BotFather) |
 | `TELEGRAM_CHAT_ID` | Chat ID получателя |
+| `CLOUDFLARE_API_TOKEN` | API token с правом Workers Edit |
+| `CLOUDFLARE_ACCOUNT_ID` | ID аккаунта Cloudflare |
 
-Локальная проверка (нужны те же переменные в окружении или `.env` через ваш shell):
+Локальная проверка notify:
 
 ```bash
 export TRACK_NUMBER=...
@@ -57,15 +57,17 @@ npm run notify
 
 Можно также запустить workflow вручную: **Actions → Notify tracking status → Run workflow**.
 
-## Деплой Pages
+## Деплой Workers
 
-Workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) собирает Astro и публикует на GitHub Pages при push в `develop`.
+Workflow [`.github/workflows/deploy-workers.yml`](.github/workflows/deploy-workers.yml) на push в `develop`:
 
-Один раз в репозитории: **Settings → Pages → Build and deployment → Source = GitHub Actions**.
+1. `npm ci && npm run build`
+2. `wrangler deploy` (Worker `kurjerzy` + static assets из `dist/`)
 
 ## Структура
 
 - `src/lib/parse-statuses.ts` — общий парсер `var statuses = [...]`
 - `src/pages/index.astro` + `src/scripts/track-form.ts` — форма
+- `workers/app.ts` — Cloudflare Worker: `/api/track` + раздача Astro assets
 - `scripts/notify.ts` — cron-скрипт для Telegram
-- `.github/workflows/` — Pages deploy + notify cron
+- `.github/workflows/` — Workers deploy + notify cron

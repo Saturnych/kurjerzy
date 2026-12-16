@@ -1,25 +1,15 @@
 import {
   formatTableRows,
-  parseStatuses,
   trackingUrl,
   type TrackingStatus,
 } from "../lib/parse-statuses";
 
-// Own Cloudflare Worker proxy (GitHub Pages is static and cannot bypass CORS alone).
-const DEFAULT_CORS_PROXY =
-  "https://kurjerzy-proxy.saturnych-d88.workers.dev/?url=";
-
-function corsProxyBase(): string {
-  const fromEnv = import.meta.env.PUBLIC_CORS_PROXY;
-  if (typeof fromEnv === "string" && fromEnv.trim()) {
-    return fromEnv.trim();
-  }
-  return DEFAULT_CORS_PROXY;
-}
-
-function proxiedUrl(target: string): string {
-  return `${corsProxyBase()}${encodeURIComponent(target)}`;
-}
+type TrackApiResponse = {
+  trackNumber?: string;
+  source?: string;
+  statuses?: TrackingStatus[];
+  error?: string;
+};
 
 function setMeta(
   el: HTMLElement,
@@ -78,18 +68,37 @@ function escapeHtml(value: string): string {
     .replaceAll("'", "&#39;");
 }
 
-async function lookup(trackNumber: string): Promise<TrackingStatus[]> {
-  const target = trackingUrl(trackNumber);
-  const response = await fetch(proxiedUrl(target), {
-    headers: { Accept: "text/html,*/*" },
+function apiUrl(trackNumber: string): string {
+  const base = import.meta.env.BASE_URL || "/";
+  const root = base.endsWith("/") ? base : `${base}/`;
+  return `${root}api/track?number=${encodeURIComponent(trackNumber)}`;
+}
+
+async function lookup(trackNumber: string): Promise<{
+  statuses: TrackingStatus[];
+  source: string;
+}> {
+  const response = await fetch(apiUrl(trackNumber), {
+    headers: { Accept: "application/json" },
   });
 
-  if (!response.ok) {
-    throw new Error(`Не удалось загрузить статус (${response.status})`);
+  let payload: TrackApiResponse | null = null;
+  try {
+    payload = (await response.json()) as TrackApiResponse;
+  } catch {
+    payload = null;
   }
 
-  const html = await response.text();
-  return parseStatuses(html);
+  if (!response.ok) {
+    throw new Error(
+      payload?.error ?? `Не удалось загрузить статус (${response.status})`,
+    );
+  }
+
+  return {
+    statuses: payload?.statuses ?? [],
+    source: payload?.source ?? trackingUrl(trackNumber),
+  };
 }
 
 export function initTrackForm(root: ParentNode = document): void {
@@ -117,11 +126,11 @@ export function initTrackForm(root: ParentNode = document): void {
     renderTable(results, []);
 
     try {
-      const statuses = await lookup(trackNumber);
+      const { statuses, source } = await lookup(trackNumber);
       if (statuses.length === 0) {
         setMeta(
           meta,
-          `Статусы для ${trackNumber} не найдены. Проверьте номер на ${trackingUrl(trackNumber)}`,
+          `Статусы для ${trackNumber} не найдены. Проверьте номер на ${source}`,
           "error",
         );
         return;
@@ -130,7 +139,7 @@ export function initTrackForm(root: ParentNode = document): void {
       renderTable(results, statuses);
       setMeta(
         meta,
-        `Найдено ${statuses.length} событий · источник: ${trackingUrl(trackNumber)}`,
+        `Найдено ${statuses.length} событий · источник: ${source}`,
       );
     } catch (error) {
       const message =

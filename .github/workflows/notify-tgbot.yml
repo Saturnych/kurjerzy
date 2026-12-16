@@ -1,22 +1,14 @@
 name: Notify tracking status
 
 on:
-  schedule:
-    # UTC. GitHub can delay schedules under load; keep the interval explicit.
-    - cron: "0 * * * *"
-
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
 permissions:
-  contents: read
-
-concurrency:
-  group: notify-tracking
-  cancel-in-progress: false
+  contents: write
 
 jobs:
-  notify:
+  notify-tgbot:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

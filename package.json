@@ -6,19 +6,19 @@
   "version": "1.0.0",
   "private": true,
   "license": "MIT",
-	"homepage": "https://kurjerzy.ru",
-	"repository": {
-		"type": "git",
-		"url": "https://github.com/Saturnych/kurjerzy"
-	},
-	"bugs": {
-		"url": "https://github.com/Saturnych/kurjerzy/issues"
-	},
-	"author": {
-		"name": "Denis Glebko",
-		"email": "saturnych@gmail.com",
-		"url": "https://github.com/Saturnych"
-	},
+  "homepage": "https://kurjerzy.ru",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Saturnych/kurjerzy"
+  },
+  "bugs": {
+    "url": "https://github.com/Saturnych/kurjerzy/issues"
+  },
+  "author": {
+    "name": "Denis Glebko",
+    "email": "saturnych@gmail.com",
+    "url": "https://github.com/Saturnych"
+  },
   "scripts": {
     "dev": "astro dev --host --mode development --port 6666",
     "dev:local": "astro dev --mode development --port 6666",
@@ -33,7 +33,7 @@
     "notify": "tsx scripts/notify.ts"
   },
   "dependencies": {
-    "astro": "^7.4.13"
+    "astro": "^7.5.2"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

@@ -69,9 +69,8 @@ function escapeHtml(value: string): string {
 }
 
 function apiUrl(trackNumber: string): string {
-  const base = import.meta.env.BASE_URL || "/";
-  const root = base.endsWith("/") ? base : `${base}/`;
-  return `${root}api/track?number=${encodeURIComponent(trackNumber)}`;
+  // Always same-origin root — site is served at domain root, not /kurjerzy/.
+  return `/api/track?number=${encodeURIComponent(trackNumber)}`;
 }
 
 async function lookup(trackNumber: string): Promise<{

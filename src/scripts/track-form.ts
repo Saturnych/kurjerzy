@@ -6,6 +6,15 @@ import {
   type TrackingStatus,
 } from "../lib/parse-statuses";
 import { t, type Locale } from "../lib/i18n";
+import {
+  localizeStatuses,
+  resolveLocalTranslations,
+} from "../lib/localize-statuses";
+import type { TranslateTarget } from "../lib/translate-statuses";
+import {
+  loadBrowserTranslationCache,
+  saveBrowserTranslationCache,
+} from "../lib/translation-cache";
 import { getActiveLocale, onLocaleChange } from "./ui-chrome";
 
 type TrackApiResponse = {
@@ -17,6 +26,12 @@ type TrackApiResponse = {
   error?: string;
 };
 
+type TranslateApiResponse = {
+  lang?: TranslateTarget;
+  translations?: Record<string, string>;
+  error?: string;
+};
+
 type LastResult =
   | { kind: "empty" }
   | { kind: "error"; message: string }
@@ -24,12 +39,16 @@ type LastResult =
       kind: "success";
       trackNumber: string;
       source: string;
-      locale: Locale;
+      /** Original Polish statuses from kurjerzy.pl */
       statuses: TrackingStatus[];
+      /** Localized view for the active locale (may equal originals while pending). */
+      displayStatuses: TrackingStatus[];
+      displayLocale: Locale;
     }
   | { kind: "idle" };
 
 let lastResult: LastResult = { kind: "idle" };
+let localizeSeq = 0;
 
 function setMeta(
   el: HTMLElement,
@@ -89,11 +108,8 @@ function escapeHtml(value: string): string {
     .replaceAll("'", "&#39;");
 }
 
-function apiUrl(trackNumber: string, locale: Locale): string {
-  const params = new URLSearchParams({
-    number: trackNumber,
-    lang: locale,
-  });
+function apiUrl(trackNumber: string): string {
+  const params = new URLSearchParams({ number: trackNumber });
   return `/api/track?${params.toString()}`;
 }
 
@@ -111,9 +127,8 @@ async function lookup(
 ): Promise<{
   statuses: TrackingStatus[];
   source: string;
-  locale: Locale;
 }> {
-  const response = await fetch(apiUrl(trackNumber, locale), {
+  const response = await fetch(apiUrl(trackNumber), {
     headers: { Accept: "application/json" },
   });
 
@@ -133,14 +148,47 @@ async function lookup(
   return {
     statuses: payload?.statuses ?? [],
     source: payload?.source ?? trackingUrl(trackNumber),
-    locale: payload?.locale ?? locale,
   };
+}
+
+async function fetchTranslations(
+  texts: string[],
+  target: TranslateTarget,
+): Promise<Map<string, string>> {
+  const response = await fetch("/api/translate", {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ lang: target, texts }),
+  });
+
+  let payload: TranslateApiResponse | null;
+  try {
+    payload = (await response.json()) as TranslateApiResponse;
+  } catch {
+    payload = null;
+  }
+
+  if (!response.ok) {
+    throw new Error(payload?.error ?? `Translate HTTP ${response.status}`);
+  }
+
+  const map = new Map<string, string>();
+  for (const [source, translated] of Object.entries(
+    payload?.translations ?? {},
+  )) {
+    map.set(source, translated);
+  }
+  return map;
 }
 
 function paintResult(
   meta: HTMLElement,
   results: HTMLElement,
   locale: Locale,
+  metaOverride?: string,
 ): void {
   if (lastResult.kind === "idle") {
     return;
@@ -156,14 +204,91 @@ function paintResult(
     return;
   }
 
-  renderTable(results, lastResult.statuses, locale);
+  renderTable(results, lastResult.displayStatuses, locale);
   setMeta(
     meta,
-    t(locale, "found", {
-      count: lastResult.statuses.length,
-      source: lastResult.source,
-    }),
+    metaOverride ??
+      t(locale, "found", {
+        count: lastResult.statuses.length,
+        source: lastResult.source,
+      }),
   );
+}
+
+/**
+ * 1) Polish originals already on screen
+ * 2) Instant dict + localStorage overlay
+ * 3) Network only for unknown phrases, then refresh
+ */
+async function applyLocalization(
+  meta: HTMLElement,
+  results: HTMLElement,
+  locale: Locale,
+): Promise<void> {
+  if (lastResult.kind !== "success") {
+    return;
+  }
+
+  if (locale === "pl") {
+    lastResult = {
+      ...lastResult,
+      displayStatuses: lastResult.statuses,
+      displayLocale: "pl",
+    };
+    paintResult(meta, results, locale);
+    return;
+  }
+
+  const seq = ++localizeSeq;
+  const originals = lastResult.statuses;
+  const store = loadBrowserTranslationCache();
+
+  // Instant pass: dictionary + browser cache (no network).
+  const local = resolveLocalTranslations(originals, locale, store);
+  if (seq !== localizeSeq || lastResult.kind !== "success") {
+    return;
+  }
+  lastResult = {
+    ...lastResult,
+    displayStatuses: local.statuses,
+    displayLocale: locale,
+  };
+  paintResult(
+    meta,
+    results,
+    locale,
+    local.missing.length > 0 ? t(locale, "translating") : undefined,
+  );
+
+  if (local.missing.length === 0) {
+    return;
+  }
+
+  // Slow pass: only unknown phrases.
+  try {
+    const { statuses, store: nextStore } = await localizeStatuses(
+      originals,
+      locale,
+      store,
+      fetchTranslations,
+    );
+    if (seq !== localizeSeq || lastResult.kind !== "success") {
+      return;
+    }
+    saveBrowserTranslationCache(nextStore);
+    lastResult = {
+      ...lastResult,
+      displayStatuses: statuses,
+      displayLocale: locale,
+    };
+    paintResult(meta, results, locale);
+  } catch {
+    if (seq !== localizeSeq || lastResult.kind !== "success") {
+      return;
+    }
+    // Keep whatever we already showed from dict/cache.
+    paintResult(meta, results, locale);
+  }
 }
 
 async function runLookup(
@@ -195,15 +320,11 @@ async function runLookup(
   }
 
   button.disabled = true;
-  setMeta(meta, t(locale, locale === "pl" ? "searching" : "translating"));
+  setMeta(meta, t(locale, "searching"));
   renderTable(results, [], locale);
 
   try {
-    const {
-      statuses,
-      source,
-      locale: responseLocale,
-    } = await lookup(normalized, locale);
+    const { statuses, source } = await lookup(normalized, locale);
     if (statuses.length === 0) {
       lastResult = {
         kind: "error",
@@ -213,14 +334,20 @@ async function runLookup(
       return;
     }
 
+    // Show Polish originals immediately so the status is visible ASAP.
     lastResult = {
       kind: "success",
       trackNumber: normalized,
       source,
-      locale: responseLocale,
       statuses,
+      displayStatuses: statuses,
+      displayLocale: "pl",
     };
     paintResult(meta, results, locale);
+
+    if (locale !== "pl") {
+      await applyLocalization(meta, results, locale);
+    }
   } catch (error) {
     const message =
       error instanceof Error ? error.message : t(locale, "searchError");
@@ -243,13 +370,19 @@ export function initTrackForm(root: ParentNode = document): void {
   }
 
   onLocaleChange((locale) => {
-    if (lastResult.kind === "success" && lastResult.locale !== locale) {
-      void runLookup(lastResult.trackNumber, input, button, meta, results, {
-        syncPath: false,
-      });
+    if (lastResult.kind !== "success") {
+      paintResult(meta, results, locale);
       return;
     }
+
+    // Keep current rows visible; swap language of headers immediately.
     paintResult(meta, results, locale);
+
+    if (lastResult.displayLocale === locale) {
+      return;
+    }
+
+    void applyLocalization(meta, results, locale);
   });
 
   form.addEventListener("submit", (event) => {

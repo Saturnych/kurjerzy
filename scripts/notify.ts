@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseChatIds } from "../src/lib/chat-ids.ts";
+import { localizeStatuses } from "../src/lib/localize-statuses.ts";
 import {
   appTrackingUrl,
   latestStatus,
@@ -9,6 +10,7 @@ import {
   trackingUrl,
   type TrackingStatus,
 } from "../src/lib/parse-statuses.ts";
+import { translatePolishText } from "../workers/translate.ts";
 
 const STATE_FILE = path.resolve(process.cwd(), ".last-status.json");
 
@@ -162,10 +164,25 @@ async function main(): Promise<void> {
     return;
   }
 
+  // Fingerprint stays on Polish original; Telegram body is Russian.
+  const { statuses: localized } = await localizeStatuses(
+    [latest],
+    "ru",
+    {},
+    async (texts) => {
+      const map = new Map<string, string>();
+      for (const text of texts) {
+        map.set(text, await translatePolishText(text, "ru"));
+      }
+      return map;
+    },
+  );
+  const forMessage = localized[0] ?? latest;
+
   await sendTelegramToAll(
     botToken,
     chatIds,
-    formatTelegramMessage(trackNumber, latest),
+    formatTelegramMessage(trackNumber, forMessage),
   );
   await saveState(trackNumber, latest, fingerprint);
   console.log(

@@ -11,6 +11,8 @@ import { getActiveLocale, onLocaleChange } from "./ui-chrome";
 type TrackApiResponse = {
   trackNumber?: string;
   source?: string;
+  locale?: Locale;
+  translated?: boolean;
   statuses?: TrackingStatus[];
   error?: string;
 };
@@ -22,6 +24,7 @@ type LastResult =
       kind: "success";
       trackNumber: string;
       source: string;
+      locale: Locale;
       statuses: TrackingStatus[];
     }
   | { kind: "idle" };
@@ -86,8 +89,12 @@ function escapeHtml(value: string): string {
     .replaceAll("'", "&#39;");
 }
 
-function apiUrl(trackNumber: string): string {
-  return `/api/track?number=${encodeURIComponent(trackNumber)}`;
+function apiUrl(trackNumber: string, locale: Locale): string {
+  const params = new URLSearchParams({
+    number: trackNumber,
+    lang: locale,
+  });
+  return `/api/track?${params.toString()}`;
 }
 
 function syncTrackPath(trackNumber: string): void {
@@ -104,8 +111,9 @@ async function lookup(
 ): Promise<{
   statuses: TrackingStatus[];
   source: string;
+  locale: Locale;
 }> {
-  const response = await fetch(apiUrl(trackNumber), {
+  const response = await fetch(apiUrl(trackNumber, locale), {
     headers: { Accept: "application/json" },
   });
 
@@ -125,6 +133,7 @@ async function lookup(
   return {
     statuses: payload?.statuses ?? [],
     source: payload?.source ?? trackingUrl(trackNumber),
+    locale: payload?.locale ?? locale,
   };
 }
 
@@ -186,11 +195,15 @@ async function runLookup(
   }
 
   button.disabled = true;
-  setMeta(meta, t(locale, "searching"));
+  setMeta(meta, t(locale, locale === "pl" ? "searching" : "translating"));
   renderTable(results, [], locale);
 
   try {
-    const { statuses, source } = await lookup(normalized, locale);
+    const {
+      statuses,
+      source,
+      locale: responseLocale,
+    } = await lookup(normalized, locale);
     if (statuses.length === 0) {
       lastResult = {
         kind: "error",
@@ -204,6 +217,7 @@ async function runLookup(
       kind: "success",
       trackNumber: normalized,
       source,
+      locale: responseLocale,
       statuses,
     };
     paintResult(meta, results, locale);
@@ -229,6 +243,12 @@ export function initTrackForm(root: ParentNode = document): void {
   }
 
   onLocaleChange((locale) => {
+    if (lastResult.kind === "success" && lastResult.locale !== locale) {
+      void runLookup(lastResult.trackNumber, input, button, meta, results, {
+        syncPath: false,
+      });
+      return;
+    }
     paintResult(meta, results, locale);
   });
 

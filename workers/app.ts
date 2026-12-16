@@ -1,12 +1,20 @@
+import { isLocale, type Locale } from "../src/lib/i18n";
 import {
   isTrackNumber,
   parseStatuses,
   trackNumberFromPath,
   trackingUrl,
+  type TrackingStatus,
 } from "../src/lib/parse-statuses";
+import {
+  translateStatuses,
+  type TranslateTarget,
+} from "../src/lib/translate-statuses";
+import { translatePolishText, type AiTranslator } from "./translate";
 
 export interface Env {
   ASSETS: Fetcher;
+  AI?: AiTranslator;
 }
 
 const CORS = {
@@ -27,7 +35,29 @@ function json(data: unknown, status = 200): Response {
   });
 }
 
-async function handleTrack(request: Request): Promise<Response> {
+function localeFromRequest(request: Request): Locale {
+  const url = new URL(request.url);
+  const lang = url.searchParams.get("lang")?.trim().toLowerCase();
+  return isLocale(lang) ? lang : "pl";
+}
+
+async function maybeTranslateStatuses(
+  statuses: TrackingStatus[],
+  locale: Locale,
+  ai?: AiTranslator,
+): Promise<{ statuses: TrackingStatus[]; translated: boolean }> {
+  if (locale === "pl" || statuses.length === 0) {
+    return { statuses, translated: false };
+  }
+
+  const target = locale as TranslateTarget;
+  const translated = await translateStatuses(statuses, (text) =>
+    translatePolishText(text, target, ai),
+  );
+  return { statuses: translated, translated: true };
+}
+
+async function handleTrack(request: Request, env: Env): Promise<Response> {
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: CORS });
   }
@@ -45,6 +75,8 @@ async function handleTrack(request: Request): Promise<Response> {
   if (!isTrackNumber(trackNumber)) {
     return json({ error: "Invalid track number" }, 400);
   }
+
+  const locale = localeFromRequest(request);
 
   const upstream = await fetch(trackingUrl(trackNumber), {
     headers: {
@@ -65,11 +97,18 @@ async function handleTrack(request: Request): Promise<Response> {
   }
 
   const html = await upstream.text();
-  const statuses = parseStatuses(html);
+  const parsed = parseStatuses(html);
+  const { statuses, translated } = await maybeTranslateStatuses(
+    parsed,
+    locale,
+    env.AI,
+  );
 
   return json({
     trackNumber,
     source: trackingUrl(trackNumber),
+    locale,
+    translated,
     statuses,
   });
 }
@@ -84,7 +123,7 @@ export default {
     const { pathname } = new URL(request.url);
 
     if (pathname === "/api/track") {
-      return handleTrack(request);
+      return handleTrack(request, env);
     }
 
     // /{TRACK} → same SPA shell as `/`, client auto-runs lookup

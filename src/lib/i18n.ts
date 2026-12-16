@@ -13,6 +13,7 @@ export type MessageKey =
   | "find"
   | "enterTrack"
   | "searching"
+  | "translating"
   | "notFound"
   | "found"
   | "lookupFailed"
@@ -35,6 +36,7 @@ const messages: Record<Locale, Record<MessageKey, string>> = {
     find: "Найти",
     enterTrack: "Введите трек-номер",
     searching: "Ищем статусы…",
+    translating: "Переводим статусы…",
     notFound: "Статусы для {track} не найдены. Проверьте номер на {source}",
     found: "Найдено {count} событий · источник: {source}",
     lookupFailed: "Не удалось загрузить статус ({status})",
@@ -56,6 +58,7 @@ const messages: Record<Locale, Record<MessageKey, string>> = {
     find: "Track",
     enterTrack: "Enter a tracking number",
     searching: "Looking up statuses…",
+    translating: "Translating statuses…",
     notFound: "No statuses found for {track}. Check the number at {source}",
     found: "Found {count} events · source: {source}",
     lookupFailed: "Failed to load status ({status})",
@@ -77,6 +80,7 @@ const messages: Record<Locale, Record<MessageKey, string>> = {
     find: "Szukaj",
     enterTrack: "Wpisz numer przesyłki",
     searching: "Szukamy statusów…",
+    translating: "Tłumaczymy statusy…",
     notFound: "Nie znaleziono statusów dla {track}. Sprawdź numer na {source}",
     found: "Znaleziono {count} zdarzeń · źródło: {source}",
     lookupFailed: "Nie udało się wczytać statusu ({status})",

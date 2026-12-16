@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { parseChatIds } from "../src/lib/chat-ids.ts";
 import {
   appTrackingUrl,
   latestStatus,
@@ -24,18 +25,6 @@ function requiredEnv(name: string): string {
     throw new Error(`Missing required environment variable: ${name}`);
   }
   return value;
-}
-
-/** Parse comma-separated Telegram chat IDs from TELEGRAM_CHAT_ID. */
-function parseChatIds(raw: string): string[] {
-  const ids = raw
-    .split(",")
-    .map((part) => part.trim())
-    .filter(Boolean);
-  if (ids.length === 0) {
-    throw new Error("TELEGRAM_CHAT_ID has no chat IDs");
-  }
-  return [...new Set(ids)];
 }
 
 async function loadPreviousFingerprint(): Promise<string | null> {

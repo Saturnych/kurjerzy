@@ -54,7 +54,12 @@ body {
   font-family: var(--font-body);
   background:
     radial-gradient(circle at top left, var(--glow), transparent 40%),
-    linear-gradient(160deg, var(--bg) 0%, var(--bg-accent) 55%, var(--bg-end) 100%);
+    linear-gradient(
+      160deg,
+      var(--bg) 0%,
+      var(--bg-accent) 55%,
+      var(--bg-end) 100%
+    );
 }
 
 .topbar {

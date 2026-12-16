@@ -60,7 +60,9 @@ function applyStaticCopy(locale: Locale): void {
     el.setAttribute("aria-label", t(locale, key));
   }
 
-  const themeButton = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+  const themeButton = document.querySelector<HTMLButtonElement>(
+    "[data-theme-toggle]",
+  );
   if (themeButton) {
     const theme = (document.documentElement.dataset.theme as Theme) || "light";
     themeButton.setAttribute(
@@ -69,7 +71,9 @@ function applyStaticCopy(locale: Locale): void {
     );
   }
 
-  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-locale]")) {
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    "[data-locale]",
+  )) {
     const value = button.dataset.locale;
     const active = value === locale;
     button.setAttribute("aria-pressed", active ? "true" : "false");
@@ -80,16 +84,16 @@ function applyStaticCopy(locale: Locale): void {
 function setLocale(locale: Locale): void {
   persistLocale(locale);
   applyStaticCopy(locale);
-  window.dispatchEvent(
-    new CustomEvent(LOCALE_EVENT, { detail: { locale } }),
-  );
+  window.dispatchEvent(new CustomEvent(LOCALE_EVENT, { detail: { locale } }));
 }
 
 function setTheme(theme: Theme): void {
   applyTheme(theme);
   persistTheme(theme);
   const locale = currentLocale();
-  const themeButton = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+  const themeButton = document.querySelector<HTMLButtonElement>(
+    "[data-theme-toggle]",
+  );
   if (themeButton) {
     themeButton.dataset.themeState = theme;
     themeButton.setAttribute(
@@ -111,7 +115,9 @@ export function initUiChrome(root: ParentNode = document): void {
     setTheme(next);
   });
 
-  for (const button of root.querySelectorAll<HTMLButtonElement>("[data-locale]")) {
+  for (const button of root.querySelectorAll<HTMLButtonElement>(
+    "[data-locale]",
+  )) {
     button.addEventListener("click", () => {
       const value = button.dataset.locale;
       if (isLocale(value)) {
@@ -125,9 +131,7 @@ export function getActiveLocale(): Locale {
   return currentLocale();
 }
 
-export function onLocaleChange(
-  handler: (locale: Locale) => void,
-): () => void {
+export function onLocaleChange(handler: (locale: Locale) => void): () => void {
   const listener = (event: Event) => {
     const locale = (event as CustomEvent<{ locale: Locale }>).detail?.locale;
     if (isLocale(locale)) {

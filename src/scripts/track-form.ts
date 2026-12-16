@@ -109,7 +109,7 @@ async function lookup(
     headers: { Accept: "application/json" },
   });
 
-  let payload: TrackApiResponse | null = null;
+  let payload: TrackApiResponse | null;
   try {
     payload = (await response.json()) as TrackApiResponse;
   } catch {
@@ -118,8 +118,7 @@ async function lookup(
 
   if (!response.ok) {
     throw new Error(
-      payload?.error ??
-        t(locale, "lookupFailed", { status: response.status }),
+      payload?.error ?? t(locale, "lookupFailed", { status: response.status }),
     );
   }
 

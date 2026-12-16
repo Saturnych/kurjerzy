@@ -1,16 +1,44 @@
-:root {
+:root,
+html[data-theme="light"] {
+  color-scheme: light;
   --bg: #f3f0ea;
   --bg-accent: #e7efe8;
+  --bg-end: #f7f5f0;
   --ink: #1c2420;
   --muted: #5b675f;
   --line: #c9d2cb;
   --surface: #fffdf8;
+  --surface-soft: #ffffff;
   --accent: #1f6b4a;
   --accent-ink: #ffffff;
   --danger: #9b2c2c;
   --shadow: 0 18px 40px rgba(28, 36, 32, 0.08);
+  --topbar-bg: rgba(255, 253, 248, 0.82);
+  --topbar-border: rgba(201, 210, 203, 0.9);
+  --glow: rgba(31, 107, 74, 0.12);
+  --th-bg: #eef4f0;
   --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", serif;
   --font-body: "Source Sans 3", "Segoe UI", sans-serif;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1613;
+  --bg-accent: #15201b;
+  --bg-end: #101816;
+  --ink: #e7eee9;
+  --muted: #9aaba1;
+  --line: #2a3a32;
+  --surface: #18241e;
+  --surface-soft: #1c2a23;
+  --accent: #3fbf84;
+  --accent-ink: #062015;
+  --danger: #f07178;
+  --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  --topbar-bg: rgba(24, 36, 30, 0.88);
+  --topbar-border: rgba(42, 58, 50, 0.95);
+  --glow: rgba(63, 191, 132, 0.14);
+  --th-bg: #21332a;
 }
 
 *,
@@ -19,24 +47,85 @@
   box-sizing: border-box;
 }
 
-html {
-  color-scheme: light;
-}
-
 body {
   margin: 0;
   min-height: 100vh;
   color: var(--ink);
   font-family: var(--font-body);
   background:
-    radial-gradient(circle at top left, rgba(31, 107, 74, 0.12), transparent 40%),
-    linear-gradient(160deg, var(--bg) 0%, var(--bg-accent) 55%, #f7f5f0 100%);
+    radial-gradient(circle at top left, var(--glow), transparent 40%),
+    linear-gradient(160deg, var(--bg) 0%, var(--bg-accent) 55%, var(--bg-end) 100%);
+}
+
+.topbar {
+  position: fixed;
+  top: 0.85rem;
+  right: 0.85rem;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem;
+  border: 1px solid var(--topbar-border);
+  background: var(--topbar-bg);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.lang-switch button,
+.icon-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.45rem 0.55rem;
+  cursor: pointer;
+  line-height: 1;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  min-height: 2rem;
+}
+
+.lang-switch button.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.lang-switch button:not(.is-active):hover,
+.icon-btn:hover {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.icon-btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: currentColor;
+}
+
+.topbar-divider {
+  width: 1px;
+  align-self: stretch;
+  background: var(--line);
+  margin: 0.2rem 0.1rem;
 }
 
 main {
   width: min(920px, calc(100% - 2rem));
   margin: 0 auto;
-  padding: 3.5rem 0 4rem;
+  padding: 4.5rem 0 4rem;
 }
 
 .brand {
@@ -78,7 +167,7 @@ main {
 .track-form input {
   width: 100%;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--surface-soft);
   color: var(--ink);
   font: inherit;
   font-size: 1.05rem;
@@ -86,7 +175,7 @@ main {
 }
 
 .track-form input:focus {
-  outline: 2px solid rgba(31, 107, 74, 0.35);
+  outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
   outline-offset: 1px;
   border-color: var(--accent);
 }
@@ -97,7 +186,7 @@ main {
   gap: 0.75rem;
 }
 
-button {
+.actions button[type="submit"] {
   appearance: none;
   border: 0;
   background: var(--accent);
@@ -108,7 +197,7 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
+.actions button[type="submit"]:disabled {
   opacity: 0.65;
   cursor: wait;
 }
@@ -134,7 +223,7 @@ button:disabled {
 .table-wrap {
   overflow-x: auto;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--surface-soft);
 }
 
 table {
@@ -152,7 +241,7 @@ td {
 }
 
 th {
-  background: #eef4f0;
+  background: var(--th-bg);
   font-size: 0.85rem;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -174,5 +263,22 @@ tbody tr:last-child td {
 
   .actions {
     padding-bottom: 0.1rem;
+  }
+
+  .topbar {
+    top: 1.1rem;
+    right: 1.1rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .topbar {
+    left: 0.75rem;
+    right: 0.75rem;
+    justify-content: space-between;
+  }
+
+  main {
+    padding-top: 5.5rem;
   }
 }

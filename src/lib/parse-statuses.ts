@@ -1,3 +1,5 @@
+import { SITE } from "./site.ts";
+
 export type TrackingStatus = {
   status: string;
   location: string;
@@ -67,6 +69,13 @@ export function formatTableRows(statuses: TrackingStatus[]): TableRow[] {
 export function trackingUrl(trackNumber: string): string {
   const normalized = trackNumber.trim();
   return `https://www.kurjerzy.pl/t/${encodeURIComponent(normalized)}`;
+}
+
+/** Deep-link on our site from Astro `site` (same path shape as /{TRACK}). */
+export function appTrackingUrl(trackNumber: string): string {
+  const normalized = trackNumber.trim();
+  const origin = SITE.replace(/\/$/, "");
+  return `${origin}/${encodeURIComponent(normalized)}`;
 }
 
 const TRACK_NUMBER_RE = /^[A-Za-z0-9_-]{5,40}$/;

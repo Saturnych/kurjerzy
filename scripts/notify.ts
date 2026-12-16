@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
+  appTrackingUrl,
   latestStatus,
   parseStatuses,
   statusFingerprint,
@@ -94,7 +95,7 @@ function formatTelegramMessage(
     `Место: ${status.location}`,
     `Код: ${status.status}`,
     "",
-    trackingUrl(trackNumber),
+    appTrackingUrl(trackNumber),
   ].join("\n");
 }
 

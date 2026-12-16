@@ -1,5 +1,7 @@
 import {
   formatTableRows,
+  isTrackNumber,
+  trackNumberFromPath,
   trackingUrl,
   type TrackingStatus,
 } from "../lib/parse-statuses";
@@ -88,6 +90,14 @@ function apiUrl(trackNumber: string): string {
   return `/api/track?number=${encodeURIComponent(trackNumber)}`;
 }
 
+function syncTrackPath(trackNumber: string): void {
+  const next = `/${encodeURIComponent(trackNumber)}`;
+  if (window.location.pathname === next) {
+    return;
+  }
+  window.history.pushState({ trackNumber }, "", next);
+}
+
 async function lookup(
   trackNumber: string,
   locale: Locale,
@@ -148,6 +158,66 @@ function paintResult(
   );
 }
 
+async function runLookup(
+  trackNumber: string,
+  input: HTMLInputElement,
+  button: HTMLButtonElement,
+  meta: HTMLElement,
+  results: HTMLElement,
+  options: { syncPath?: boolean } = {},
+): Promise<void> {
+  const locale = getActiveLocale();
+  const normalized = trackNumber.trim();
+
+  if (!normalized) {
+    lastResult = { kind: "error", message: t(locale, "enterTrack") };
+    paintResult(meta, results, locale);
+    return;
+  }
+
+  if (!isTrackNumber(normalized)) {
+    lastResult = { kind: "error", message: t(locale, "enterTrack") };
+    paintResult(meta, results, locale);
+    return;
+  }
+
+  input.value = normalized;
+  if (options.syncPath !== false) {
+    syncTrackPath(normalized);
+  }
+
+  button.disabled = true;
+  setMeta(meta, t(locale, "searching"));
+  renderTable(results, [], locale);
+
+  try {
+    const { statuses, source } = await lookup(normalized, locale);
+    if (statuses.length === 0) {
+      lastResult = {
+        kind: "error",
+        message: t(locale, "notFound", { track: normalized, source }),
+      };
+      paintResult(meta, results, locale);
+      return;
+    }
+
+    lastResult = {
+      kind: "success",
+      trackNumber: normalized,
+      source,
+      statuses,
+    };
+    paintResult(meta, results, locale);
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : t(locale, "searchError");
+    lastResult = { kind: "error", message };
+    paintResult(meta, results, locale);
+  } finally {
+    button.disabled = false;
+  }
+}
+
 export function initTrackForm(root: ParentNode = document): void {
   const form = root.querySelector<HTMLFormElement>("[data-track-form]");
   const input = root.querySelector<HTMLInputElement>("[data-track-input]");
@@ -163,40 +233,27 @@ export function initTrackForm(root: ParentNode = document): void {
     paintResult(meta, results, locale);
   });
 
-  form.addEventListener("submit", async (event) => {
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const locale = getActiveLocale();
-    const trackNumber = input.value.trim();
-    if (!trackNumber) {
-      lastResult = { kind: "error", message: t(locale, "enterTrack") };
-      paintResult(meta, results, locale);
+    void runLookup(input.value, input, button, meta, results);
+  });
+
+  window.addEventListener("popstate", () => {
+    const fromPath = trackNumberFromPath(window.location.pathname);
+    if (fromPath) {
+      void runLookup(fromPath, input, button, meta, results, {
+        syncPath: false,
+      });
       return;
     }
-
-    button.disabled = true;
-    setMeta(meta, t(locale, "searching"));
-    renderTable(results, [], locale);
-
-    try {
-      const { statuses, source } = await lookup(trackNumber, locale);
-      if (statuses.length === 0) {
-        lastResult = {
-          kind: "error",
-          message: t(locale, "notFound", { track: trackNumber, source }),
-        };
-        paintResult(meta, results, locale);
-        return;
-      }
-
-      lastResult = { kind: "success", trackNumber, source, statuses };
-      paintResult(meta, results, locale);
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : t(locale, "searchError");
-      lastResult = { kind: "error", message };
-      paintResult(meta, results, locale);
-    } finally {
-      button.disabled = false;
-    }
+    input.value = "";
+    lastResult = { kind: "idle" };
+    setMeta(meta, "");
+    renderTable(results, [], getActiveLocale());
   });
+
+  const initial = trackNumberFromPath(window.location.pathname);
+  if (initial) {
+    void runLookup(initial, input, button, meta, results, { syncPath: false });
+  }
 }

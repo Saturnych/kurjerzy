@@ -68,3 +68,24 @@ export function trackingUrl(trackNumber: string): string {
   const normalized = trackNumber.trim();
   return `https://www.kurjerzy.pl/t/${encodeURIComponent(normalized)}`;
 }
+
+const TRACK_NUMBER_RE = /^[A-Za-z0-9_-]{5,40}$/;
+
+export function isTrackNumber(value: string): boolean {
+  return TRACK_NUMBER_RE.test(value.trim());
+}
+
+/** Extract track number from a URL pathname like `/KJ22002807965`. */
+export function trackNumberFromPath(pathname: string): string | null {
+  if (!pathname.startsWith("/")) {
+    return null;
+  }
+  const part = pathname.slice(1).replace(/\/$/, "");
+  if (!part || part.includes("/") || part.includes(".")) {
+    return null;
+  }
+  if (part.startsWith("_") || part === "api" || part === "favicon.svg") {
+    return null;
+  }
+  return isTrackNumber(part) ? part.trim() : null;
+}

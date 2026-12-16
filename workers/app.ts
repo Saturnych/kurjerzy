@@ -1,5 +1,7 @@
 import {
+  isTrackNumber,
   parseStatuses,
+  trackNumberFromPath,
   trackingUrl,
 } from "../src/lib/parse-statuses";
 
@@ -40,7 +42,7 @@ async function handleTrack(request: Request): Promise<Response> {
     return json({ error: 'Missing "number" query parameter' }, 400);
   }
 
-  if (!/^[A-Za-z0-9_-]{5,40}$/.test(trackNumber)) {
+  if (!isTrackNumber(trackNumber)) {
     return json({ error: "Invalid track number" }, 400);
   }
 
@@ -72,12 +74,22 @@ async function handleTrack(request: Request): Promise<Response> {
   });
 }
 
+async function serveIndex(request: Request, env: Env): Promise<Response> {
+  const indexUrl = new URL("/", request.url);
+  return env.ASSETS.fetch(new Request(indexUrl, request));
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
 
     if (pathname === "/api/track") {
       return handleTrack(request);
+    }
+
+    // /{TRACK} → same SPA shell as `/`, client auto-runs lookup
+    if (trackNumberFromPath(pathname)) {
+      return serveIndex(request, env);
     }
 
     return env.ASSETS.fetch(request);

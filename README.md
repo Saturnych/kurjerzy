@@ -4,11 +4,13 @@
 
 ## Веб-форма (Cloudflare Workers)
 
-1. Введите трек-номер (например `KJ22001234567`).
+1. Введите трек-номер (например `KJ22001234567`) или откройте `/{TRACK}` напрямую.
 2. Браузер делает `fetch` на same-origin `/api/track` — Worker ходит на kurjerzy.pl, парсит статусы и возвращает JSON.
-3. Таблица `Data / Status / Miejsce` рисуется на странице.
+3. Таблица статусов рисуется на странице. URL вида `/KJ22001234567` при загрузке сразу запускает поиск.
 
 Сайт: https://kurjerzy.saturnych-d88.workers.dev  
+Пример: https://kurjerzy.saturnych-d88.workers.dev/KJ22002807965  
+
 
 Кастомный домен (например `kurjerzy.ru`): в Cloudflare Dashboard → Workers → `kurjerzy` → Domains & Routes, либо CNAME на `kurjerzy.saturnych-d88.workers.dev` (домен должен быть в Cloudflare).
 

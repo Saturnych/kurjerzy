@@ -29,6 +29,11 @@ function requiredEnv(name: string): string {
   return value;
 }
 
+function envFlag(name: string): boolean {
+  const value = process.env[name]?.trim().toLowerCase();
+  return value === "1" || value === "true" || value === "yes";
+}
+
 async function loadPreviousFingerprint(): Promise<string | null> {
   try {
     const raw = await readFile(STATE_FILE, "utf8");
@@ -158,10 +163,17 @@ async function main(): Promise<void> {
 
   const fingerprint = statusFingerprint(latest);
   const previous = await loadPreviousFingerprint();
+  const forceNotify = envFlag("FORCE_NOTIFY");
 
-  if (previous === fingerprint) {
+  if (!forceNotify && previous === fingerprint) {
     console.log("Latest status unchanged; skipping Telegram notify.");
     return;
+  }
+
+  if (forceNotify && previous === fingerprint) {
+    console.log(
+      "FORCE_NOTIFY enabled; sending Telegram notify despite unchanged status.",
+    );
   }
 
   // Fingerprint stays on Polish original; Telegram body is Russian.

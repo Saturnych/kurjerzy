@@ -68,7 +68,7 @@ export TELEGRAM_CHAT_ID=111,222
 npm run notify
 ```
 
-Можно также запустить workflow вручную: **Actions → Notify tracking status → Run workflow**.
+Можно также запустить workflow вручную: **Actions → Notify tracking status → Run workflow** (или Cron Hourly). Ручной запуск **всегда** шлёт сообщение в Telegram, даже если статус не изменился (`FORCE_NOTIFY`).
 
 ## Деплой Workers
 

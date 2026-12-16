@@ -1,8 +1,17 @@
 name: Notify tracking status
 
 on:
-  # Allows you to run this workflow manually from the Actions tab
+  # Manual run from the Actions tab — always force-sends Telegram
   workflow_dispatch:
+
+  # Called by cron-hourly.yml (and other orchestrators)
+  workflow_call:
+    inputs:
+      force:
+        description: Force Telegram notify even if status fingerprint is unchanged
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -36,4 +45,6 @@ jobs:
           TRACK_NUMBER: ${{ secrets.TRACK_NUMBER }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # Manual workflow_dispatch always forces; cron passes force=false
+          FORCE_NOTIFY: ${{ github.event_name == 'workflow_dispatch' || inputs.force }}
         run: npm run notify

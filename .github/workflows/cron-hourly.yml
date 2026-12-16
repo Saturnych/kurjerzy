@@ -5,7 +5,7 @@ on:
     # UTC. GitHub can delay schedules under load; keep the interval explicit.
     - cron: "0 * * * *"
 
-  # Allows you to run this workflow manually from the Actions tab
+  # Manual run also forces a Telegram notify via the reusable workflow input
   workflow_dispatch:
 
 permissions:
@@ -18,4 +18,6 @@ concurrency:
 jobs:
   notify:
     uses: ./.github/workflows/notify-tgbot.yml
+    with:
+      force: ${{ github.event_name == 'workflow_dispatch' }}
     secrets: inherit

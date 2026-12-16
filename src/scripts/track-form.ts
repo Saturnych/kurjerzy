@@ -210,7 +210,6 @@ function paintResult(
     metaOverride ??
       t(locale, "found", {
         count: lastResult.statuses.length,
-        source: lastResult.source,
       }),
   );
 }

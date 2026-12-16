@@ -71,5 +71,12 @@ Workflow [`.github/workflows/deploy-workers.yml`](.github/workflows/deploy-worke
 - `src/lib/parse-statuses.ts` — общий парсер `var statuses = [...]`
 - `src/pages/index.astro` + `src/scripts/track-form.ts` — форма
 - `workers/app.ts` — Cloudflare Worker: `/api/track` + раздача Astro assets
+- `workers/kurjerzy-proxy.js` — отдельный CORS-proxy Worker (`kurjerzy-proxy`), снимок с Cloudflare
 - `scripts/notify.ts` — cron-скрипт для Telegram
 - `.github/workflows/` — Workers deploy + notify cron
+
+Деплой proxy отдельно:
+
+```bash
+npx wrangler deploy -c workers/kurjerzy-proxy.wrangler.jsonc
+```

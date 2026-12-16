@@ -8,7 +8,9 @@
 2. Браузер делает `fetch` на same-origin `/api/track` — Worker ходит на kurjerzy.pl, парсит статусы и возвращает JSON.
 3. Таблица `Data / Status / Miejsce` рисуется на странице.
 
-Сайт: `https://kurjerzy.saturnych-d88.workers.dev`
+Сайт: https://kurjerzy.saturnych-d88.workers.dev  
+
+Кастомный домен (например `kurjerzy.ru`): в Cloudflare Dashboard → Workers → `kurjerzy` → Domains & Routes, либо CNAME на `kurjerzy.saturnych-d88.workers.dev` (домен должен быть в Cloudflare).
 
 Локально:
 

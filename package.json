@@ -1,22 +1,53 @@
 {
   "name": "kurjerzy",
+  "title": "Kurjerzy tracker",
+  "description": "kurjerzy.pl status tracking",
   "type": "module",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
+	"homepage": "https://kurjerzy.ru",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/Saturnych/kurjerzy"
+	},
+	"bugs": {
+		"url": "https://github.com/Saturnych/kurjerzy/issues"
+	},
+	"author": {
+		"name": "Denis Glebko",
+		"email": "saturnych@gmail.com",
+		"url": "https://github.com/Saturnych"
+	},
   "scripts": {
-    "dev": "astro dev",
+    "dev": "astro dev --host --mode development --port 6666",
+    "dev:local": "astro dev --mode development --port 6666",
+    "dev:bg": "astro dev --background --mode development --port 6666",
+    "dev:stop": "astro dev stop",
+    "dev:status": "astro dev status",
+    "dev:logs": "astro dev logs",
     "build": "astro build",
     "preview": "astro preview",
+    "astro": "astro",
     "deploy": "npm run build && wrangler deploy",
     "notify": "tsx scripts/notify.ts"
   },
   "dependencies": {
-    "astro": "^5.16.0"
+    "astro": "^7.4.13"
   },
   "devDependencies": {
-    "@types/node": "^22.10.0",
-    "tsx": "^4.19.0",
-    "typescript": "^5.7.0",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "6.0.3",
     "wrangler": "^4.174.0"
-  }
+  },
+  "engines": {
+    "node": "^22.23.4 || ^24.22.1"
+  },
+  "keywords": [
+    "astrojs",
+    "typescript",
+    "cloudflare",
+    "cloudflare-workers"
+  ]
 }

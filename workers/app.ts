@@ -1,15 +1,11 @@
-import { isLocale, type Locale } from "../src/lib/i18n";
+import { isLocale } from "../src/lib/i18n";
 import {
   isTrackNumber,
   parseStatuses,
   trackNumberFromPath,
   trackingUrl,
-  type TrackingStatus,
 } from "../src/lib/parse-statuses";
-import {
-  translateStatuses,
-  type TranslateTarget,
-} from "../src/lib/translate-statuses";
+import type { TranslateTarget } from "../src/lib/translate-statuses";
 import { translatePolishText, type AiTranslator } from "./translate";
 
 export interface Env {
@@ -19,7 +15,7 @@ export interface Env {
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Accept, Content-Type",
   "Access-Control-Max-Age": "86400",
 };
@@ -35,29 +31,7 @@ function json(data: unknown, status = 200): Response {
   });
 }
 
-function localeFromRequest(request: Request): Locale {
-  const url = new URL(request.url);
-  const lang = url.searchParams.get("lang")?.trim().toLowerCase();
-  return isLocale(lang) ? lang : "pl";
-}
-
-async function maybeTranslateStatuses(
-  statuses: TrackingStatus[],
-  locale: Locale,
-  ai?: AiTranslator,
-): Promise<{ statuses: TrackingStatus[]; translated: boolean }> {
-  if (locale === "pl" || statuses.length === 0) {
-    return { statuses, translated: false };
-  }
-
-  const target = locale as TranslateTarget;
-  const translated = await translateStatuses(statuses, (text) =>
-    translatePolishText(text, target, ai),
-  );
-  return { statuses: translated, translated: true };
-}
-
-async function handleTrack(request: Request, env: Env): Promise<Response> {
+async function handleTrack(request: Request): Promise<Response> {
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: CORS });
   }
@@ -75,8 +49,6 @@ async function handleTrack(request: Request, env: Env): Promise<Response> {
   if (!isTrackNumber(trackNumber)) {
     return json({ error: "Invalid track number" }, 400);
   }
-
-  const locale = localeFromRequest(request);
 
   const upstream = await fetch(trackingUrl(trackNumber), {
     headers: {
@@ -97,19 +69,64 @@ async function handleTrack(request: Request, env: Env): Promise<Response> {
   }
 
   const html = await upstream.text();
-  const parsed = parseStatuses(html);
-  const { statuses, translated } = await maybeTranslateStatuses(
-    parsed,
-    locale,
-    env.AI,
-  );
+  const statuses = parseStatuses(html);
 
+  // Always return Polish originals — client shows them immediately and
+  // localizes via dictionary / localStorage / /api/translate.
   return json({
     trackNumber,
     source: trackingUrl(trackNumber),
-    locale,
-    translated,
+    locale: "pl",
+    translated: false,
     statuses,
+  });
+}
+
+async function handleTranslate(request: Request, env: Env): Promise<Response> {
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: CORS });
+  }
+
+  if (request.method !== "POST") {
+    return json({ error: "Only POST is supported" }, 405);
+  }
+
+  let body: { lang?: string; texts?: unknown };
+  try {
+    body = (await request.json()) as { lang?: string; texts?: unknown };
+  } catch {
+    return json({ error: "Invalid JSON body" }, 400);
+  }
+
+  const lang =
+    typeof body.lang === "string" ? body.lang.trim().toLowerCase() : "";
+  if (!isLocale(lang) || lang === "pl") {
+    return json({ error: 'lang must be "ru" or "en"' }, 400);
+  }
+
+  if (!Array.isArray(body.texts)) {
+    return json({ error: "texts must be an array of strings" }, 400);
+  }
+
+  const texts = [
+    ...new Set(
+      body.texts
+        .filter((value): value is string => typeof value === "string")
+        .map((value) => value.trim())
+        .filter(Boolean),
+    ),
+  ].slice(0, 40);
+
+  const target = lang as TranslateTarget;
+  const translations: Record<string, string> = {};
+
+  for (const text of texts) {
+    translations[text] = await translatePolishText(text, target, env.AI);
+  }
+
+  return json({
+    lang: target,
+    translations,
   });
 }
 
@@ -123,7 +140,11 @@ export default {
     const { pathname } = new URL(request.url);
 
     if (pathname === "/api/track") {
-      return handleTrack(request, env);
+      return handleTrack(request);
+    }
+
+    if (pathname === "/api/translate") {
+      return handleTranslate(request, env);
     }
 
     // /{TRACK} → same SPA shell as `/`, client auto-runs lookup

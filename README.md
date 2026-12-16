@@ -5,9 +5,9 @@
 ## Веб-форма (Cloudflare Workers)
 
 1. Введите трек-номер (например `KJ22001234567`) или откройте `/{TRACK}` напрямую.
-2. Браузер делает `fetch` на same-origin `/api/track?lang=…` — Worker ходит на kurjerzy.pl, парсит статусы и возвращает JSON.
-3. Для RU/EN Worker переводит поля статуса и места с польского (Cloudflare Workers AI `m2m100`, запасной вариант — MyMemory).
-4. Таблица статусов рисуется на странице. URL вида `/KJ22001234567` при загрузке сразу запускает поиск.
+2. Браузер делает `fetch` на same-origin `/api/track` — Worker ходит на kurjerzy.pl и сразу отдаёт польские статусы (таблица появляется без ожидания перевода).
+3. Для RU/EN клиент мгновенно подставляет словарь + `localStorage`-кеш; неизвестные фразы догружает через `/api/translate` (Workers AI `m2m100`, запасной вариант — MyMemory) и сохраняет в кеш.
+4. URL вида `/KJ22001234567` при загрузке сразу запускает поиск.
 
 Сайт: https://kurjerzy.saturnych-d88.workers.dev  
 Пример: https://kurjerzy.saturnych-d88.workers.dev/KJ22002807965
@@ -45,7 +45,7 @@ Workflow [`.github/workflows/notify.yml`](.github/workflows/notify.yml) кажд
 1. тянет `https://www.kurjerzy.pl/t/$TRACK_NUMBER`
 2. берёт самый свежий статус
 3. сравнивает fingerprint с предыдущим запуском (Actions Cache)
-4. шлёт сообщение в Telegram **только если статус изменился**
+4. переводит статус/место на русский (словарь + MyMemory) и шлёт в Telegram **только если статус изменился**
 
 ### Secrets репозитория
 

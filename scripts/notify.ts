@@ -25,6 +25,18 @@ function requiredEnv(name: string): string {
   return value;
 }
 
+/** Parse comma-separated Telegram chat IDs from TELEGRAM_CHAT_ID. */
+function parseChatIds(raw: string): string[] {
+  const ids = raw
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (ids.length === 0) {
+    throw new Error("TELEGRAM_CHAT_ID has no chat IDs");
+  }
+  return [...new Set(ids)];
+}
+
 async function loadPreviousFingerprint(): Promise<string | null> {
   try {
     const raw = await readFile(STATE_FILE, "utf8");
@@ -114,10 +126,35 @@ async function sendTelegram(
   }
 }
 
+async function sendTelegramToAll(
+  token: string,
+  chatIds: string[],
+  text: string,
+): Promise<void> {
+  const failures: string[] = [];
+
+  for (const chatId of chatIds) {
+    try {
+      await sendTelegram(token, chatId, text);
+      console.log(`Sent Telegram notify to chat ${chatId}`);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      failures.push(`${chatId}: ${message}`);
+      console.error(`Failed Telegram notify to chat ${chatId}: ${message}`);
+    }
+  }
+
+  if (failures.length > 0) {
+    throw new Error(
+      `Telegram notify failed for ${failures.length}/${chatIds.length} chat(s): ${failures.join("; ")}`,
+    );
+  }
+}
+
 async function main(): Promise<void> {
   const trackNumber = requiredEnv("TRACK_NUMBER");
   const botToken = requiredEnv("TELEGRAM_BOT_TOKEN");
-  const chatId = requiredEnv("TELEGRAM_CHAT_ID");
+  const chatIds = parseChatIds(requiredEnv("TELEGRAM_CHAT_ID"));
 
   const statuses = await fetchStatuses(trackNumber);
   const latest = latestStatus(statuses);
@@ -135,13 +172,15 @@ async function main(): Promise<void> {
     return;
   }
 
-  await sendTelegram(
+  await sendTelegramToAll(
     botToken,
-    chatId,
+    chatIds,
     formatTelegramMessage(trackNumber, latest),
   );
   await saveState(trackNumber, latest, fingerprint);
-  console.log(`Notified about new status: ${fingerprint}`);
+  console.log(
+    `Notified ${chatIds.length} chat(s) about new status: ${fingerprint}`,
+  );
 }
 
 main().catch((error: unknown) => {

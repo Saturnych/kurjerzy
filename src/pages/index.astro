@@ -4,129 +4,160 @@ import "../styles/global.css";
 
 <!doctype html>
 <html lang="ru" data-theme="light">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="Трекинг посылок KurJerzy по номеру отправления"
-    />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,650&family=Source+Sans+3:wght@400;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <title>Kurjerzy tracker</title>
-    <script is:inline>
-      (() => {
-        try {
-          const theme = localStorage.getItem("kurjerzy-theme");
-          const dark =
-            theme === "dark" ||
-            (theme !== "light" &&
-              window.matchMedia("(prefers-color-scheme: dark)").matches);
-          document.documentElement.dataset.theme = dark ? "dark" : "light";
-          document.documentElement.style.colorScheme = dark ? "dark" : "light";
-          const locale = localStorage.getItem("kurjerzy-locale");
-          if (locale === "ru" || locale === "en" || locale === "pl") {
-            document.documentElement.lang = locale;
-          }
-        } catch (_) {
-          /* ignore */
-        }
-      })();
-    </script>
-  </head>
-  <body>
-    <div class="topbar" role="navigation" aria-label="Preferences">
-      <div class="lang-switch" role="group" data-i18n-aria="langLabel">
-        <button type="button" data-locale="ru" aria-pressed="true">RU</button>
-        <button type="button" data-locale="en" aria-pressed="false">EN</button>
-        <button type="button" data-locale="pl" aria-pressed="false">PL</button>
-      </div>
-      <span class="topbar-divider" aria-hidden="true"></span>
-      <button
-        type="button"
-        class="icon-btn"
-        data-theme-toggle
-        data-theme-state="light"
-        aria-label="Включить тёмную тему"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <g class="icon-sun" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-            <circle cx="12" cy="12" r="3.6" fill="currentColor" stroke="none"></circle>
-            <path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6.1 6.1l1.6 1.6M16.3 16.3l1.6 1.6M17.9 6.1l-1.6 1.6M7.7 16.3l-1.6 1.6"></path>
-          </g>
-          <path
-            class="icon-moon"
-            d="M15.6 3.2a8.4 8.4 0 1 0 5.2 14.8A8.5 8.5 0 0 1 15.6 3.2Z"
-          ></path>
-        </svg>
-      </button>
-      <a
-        class="icon-btn"
-        href="https://github.com/Saturnych/kurjerzy"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-i18n-aria="githubLabel"
-        aria-label="Репозиторий на GitHub"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0 1 12 6.8c.85 0 1.71.11 2.51.33 1.9-1.29 2.74-1.02 2.74-1.02.55 1.37.21 2.39.1 2.64.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.86v2.76c0 .26.18.58.69.48A10 10 0 0 0 12 2Z"
-          ></path>
-        </svg>
-      </a>
-    </div>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+            name="description"
+            content="Трекинг посылок KurJerzy по номеру отправления"
+        />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,650&family=Source+Sans+3:wght@400;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <title>Kurjerzy tracker</title>
+        <script is:inline>
+            (() => {
+                try {
+                    const theme = localStorage.getItem("kurjerzy-theme");
+                    const dark =
+                        theme === "dark" ||
+                        (theme !== "light" &&
+                            window.matchMedia("(prefers-color-scheme: dark)")
+                                .matches);
+                    document.documentElement.dataset.theme = dark
+                        ? "dark"
+                        : "light";
+                    document.documentElement.style.colorScheme = dark
+                        ? "dark"
+                        : "light";
+                    const locale = localStorage.getItem("kurjerzy-locale");
+                    if (locale === "ru" || locale === "en" || locale === "pl") {
+                        document.documentElement.lang = locale;
+                    }
+                } catch (_) {
+                    /* ignore */
+                }
+            })();
+        </script>
+    </head>
+    <body>
+        <div class="topbar" role="navigation" aria-label="Preferences">
+            <div class="lang-switch" role="group" data-i18n-aria="langLabel">
+                <button type="button" data-locale="ru" aria-pressed="true">
+                    RU
+                </button>
+                <button type="button" data-locale="en" aria-pressed="false">
+                    EN
+                </button>
+                <button type="button" data-locale="pl" aria-pressed="false">
+                    PL
+                </button>
+            </div>
+            <span class="topbar-divider" aria-hidden="true"></span>
+            <button
+                type="button"
+                class="icon-btn"
+                data-theme-toggle
+                data-theme-state="light"
+                aria-label="Включить тёмную тему"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <g
+                        class="icon-sun"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                    >
+                        <circle
+                            cx="12"
+                            cy="12"
+                            r="3.6"
+                            fill="currentColor"
+                            stroke="none"
+                        ></circle>
+                        <path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6.1 6.1l1.6 1.6M16.3 16.3l1.6 1.6M17.9 6.1l-1.6 1.6M7.7 16.3l-1.6 1.6"></path>
+                    </g>
+                    <path
+                        class="icon-moon"
+                        d="M15.6 3.2a8.4 8.4 0 1 0 5.2 14.8A8.5 8.5 0 0 1 15.6 3.2Z"
+                    ></path>
+                </svg>
+            </button>
+            <a
+                class="icon-btn"
+                href="https://github.com/Saturnych/kurjerzy"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n-aria="githubLabel"
+                aria-label="Репозиторий на GitHub"
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.6 9.6 0 0 1 12 6.8c.85 0 1.71.11 2.51.33 1.9-1.29 2.74-1.02 2.74-1.02.55 1.37.21 2.39.1 2.64.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.86v2.76c0 .26.18.58.69.48A10 10 0 0 0 12 2Z"></path>
+                </svg>
+            </a>
+        </div>
 
-    <main>
-      <h1 class="brand">Kurjerzy</h1>
-      <p class="lede" data-i18n="lede">
-        Введите трек-номер — статусы подтянутся со страницы отслеживания
-        kurjerzy.pl и отобразятся в таблице ниже.
-      </p>
+        <main>
+            <h1 class="brand">Kurjerzy</h1>
+            <p class="lede" data-i18n="lede">
+                Введите трек-номер — статусы подтянутся со страницы отслеживания
+                kurjerzy.pl и отобразятся в таблице ниже.
+            </p>
 
-      <section class="panel" data-i18n-aria="panelAria" aria-label="Поиск посылки">
-        <form class="track-form" data-track-form>
-          <label>
-            <span data-i18n="numberLabel">Номер</span>
-            <input
-              data-track-input
-              name="track"
-              type="text"
-              inputmode="text"
-              autocomplete="off"
-              spellcheck="false"
-              placeholder="KJ22002807965"
-              required
-            />
-          </label>
-          <div class="actions">
-            <button type="submit" data-track-submit data-i18n="find">Найти</button>
-          </div>
-        </form>
+            <section
+                class="panel"
+                data-i18n-aria="panelAria"
+                aria-label="Поиск посылки"
+            >
+                <form class="track-form" data-track-form>
+                    <label>
+                        <span data-i18n="numberLabel">Номер</span>
+                        <input
+                            data-track-input
+                            name="track"
+                            type="text"
+                            inputmode="text"
+                            autocomplete="off"
+                            spellcheck="false"
+                            placeholder="KJ22001234567"
+                            required
+                        />
+                    </label>
+                    <div class="actions">
+                        <button
+                            type="submit"
+                            data-track-submit
+                            data-i18n="find"
+                        >
+                            Найти
+                        </button>
+                    </div>
+                </form>
 
-        <p class="meta" data-track-meta hidden></p>
-        <div class="results" data-track-results hidden></div>
-      </section>
-    </main>
+                <p class="meta" data-track-meta hidden></p>
+                <div class="results" data-track-results hidden></div>
+            </section>
+        </main>
 
-    <style is:global>
-      html[data-theme="light"] .icon-moon {
-        display: none;
-      }
-      html[data-theme="dark"] .icon-sun {
-        display: none;
-      }
-    </style>
+        <style is:global>
+            html[data-theme="light"] .icon-moon {
+                display: none;
+            }
+            html[data-theme="dark"] .icon-sun {
+                display: none;
+            }
+        </style>
 
-    <script>
-      import { initUiChrome } from "../scripts/ui-chrome";
-      import { initTrackForm } from "../scripts/track-form";
-      initUiChrome();
-      initTrackForm();
-    </script>
-  </body>
+        <script>
+            import { initUiChrome } from "../scripts/ui-chrome";
+            import { initTrackForm } from "../scripts/track-form";
+            initUiChrome();
+            initTrackForm();
+        </script>
+    </body>
 </html>

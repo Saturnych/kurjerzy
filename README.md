@@ -29,9 +29,9 @@ npm run build
 npm run deploy       # нужен Cloudflare login / API token
 ```
 
-## Telegram-уведомления (каждые 2 часа)
+## Telegram-уведомления (каждый час)
 
-Workflow [`.github/workflows/notify.yml`](.github/workflows/notify.yml) раз в 2 часа:
+Workflow [`.github/workflows/notify.yml`](.github/workflows/notify.yml) каждый час:
 
 1. тянет `https://www.kurjerzy.pl/t/$TRACK_NUMBER`
 2. берёт самый свежий статус

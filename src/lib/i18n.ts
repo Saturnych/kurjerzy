@@ -35,8 +35,7 @@ const messages: Record<Locale, Record<MessageKey, string>> = {
     find: "Найти",
     enterTrack: "Введите трек-номер",
     searching: "Ищем статусы…",
-    notFound:
-      "Статусы для {track} не найдены. Проверьте номер на {source}",
+    notFound: "Статусы для {track} не найдены. Проверьте номер на {source}",
     found: "Найдено {count} событий · источник: {source}",
     lookupFailed: "Не удалось загрузить статус ({status})",
     searchError: "Ошибка поиска",
@@ -57,8 +56,7 @@ const messages: Record<Locale, Record<MessageKey, string>> = {
     find: "Track",
     enterTrack: "Enter a tracking number",
     searching: "Looking up statuses…",
-    notFound:
-      "No statuses found for {track}. Check the number at {source}",
+    notFound: "No statuses found for {track}. Check the number at {source}",
     found: "Found {count} events · source: {source}",
     lookupFailed: "Failed to load status ({status})",
     searchError: "Lookup error",
@@ -79,8 +77,7 @@ const messages: Record<Locale, Record<MessageKey, string>> = {
     find: "Szukaj",
     enterTrack: "Wpisz numer przesyłki",
     searching: "Szukamy statusów…",
-    notFound:
-      "Nie znaleziono statusów dla {track}. Sprawdź numer na {source}",
+    notFound: "Nie znaleziono statusów dla {track}. Sprawdź numer na {source}",
     found: "Znaleziono {count} zdarzeń · źródło: {source}",
     lookupFailed: "Nie udało się wczytać statusu ({status})",
     searchError: "Błąd wyszukiwania",

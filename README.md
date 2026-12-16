@@ -9,8 +9,7 @@
 3. Таблица статусов рисуется на странице. URL вида `/KJ22001234567` при загрузке сразу запускает поиск.
 
 Сайт: https://kurjerzy.saturnych-d88.workers.dev  
-Пример: https://kurjerzy.saturnych-d88.workers.dev/KJ22002807965  
-
+Пример: https://kurjerzy.saturnych-d88.workers.dev/KJ22002807965
 
 Кастомный домен (например `kurjerzy.ru`): в Cloudflare Dashboard → Workers → `kurjerzy` → Domains & Routes, либо CNAME на `kurjerzy.saturnych-d88.workers.dev` (домен должен быть в Cloudflare).
 
@@ -20,6 +19,15 @@
 npm ci
 npm run dev          # только Astro UI (API в dev — через wrangler)
 npx wrangler dev     # UI + /api/track на одном origin
+```
+
+Качество кода:
+
+```bash
+npm run format       # Prettier
+npm run lint         # ESLint
+npm run test         # Vitest
+npm run check        # format:check + lint + test + build
 ```
 
 Сборка и деплой:
@@ -42,13 +50,13 @@ Workflow [`.github/workflows/notify.yml`](.github/workflows/notify.yml) кажд
 
 В **Settings → Secrets and variables → Actions** добавьте:
 
-| Secret | Описание |
-| --- | --- |
-| `TRACK_NUMBER` | Трек-номер посылки |
-| `TELEGRAM_BOT_TOKEN` | Токен бота от [@BotFather](https://t.me/BotFather) |
-| `TELEGRAM_CHAT_ID` | Chat ID получателя(ей), через запятую: `111,222,-333` |
-| `CLOUDFLARE_API_TOKEN` | API token с правом Workers Edit |
-| `CLOUDFLARE_ACCOUNT_ID` | ID аккаунта Cloudflare |
+| Secret                  | Описание                                              |
+| ----------------------- | ----------------------------------------------------- |
+| `TRACK_NUMBER`          | Трек-номер посылки                                    |
+| `TELEGRAM_BOT_TOKEN`    | Токен бота от [@BotFather](https://t.me/BotFather)    |
+| `TELEGRAM_CHAT_ID`      | Chat ID получателя(ей), через запятую: `111,222,-333` |
+| `CLOUDFLARE_API_TOKEN`  | API token с правом Workers Edit                       |
+| `CLOUDFLARE_ACCOUNT_ID` | ID аккаунта Cloudflare                                |
 
 Локальная проверка notify:
 
@@ -71,11 +79,12 @@ Workflow [`.github/workflows/deploy-workers.yml`](.github/workflows/deploy-worke
 ## Структура
 
 - `src/lib/parse-statuses.ts` — общий парсер `var statuses = [...]`
+- `src/lib/*.test.ts` — unit-тесты (Vitest)
 - `src/pages/index.astro` + `src/scripts/track-form.ts` — форма
 - `workers/app.ts` — Cloudflare Worker: `/api/track` + раздача Astro assets
 - `workers/kurjerzy-proxy.js` — отдельный CORS-proxy Worker (`kurjerzy-proxy`), снимок с Cloudflare
 - `scripts/notify.ts` — cron-скрипт для Telegram
-- `.github/workflows/` — Workers deploy + notify cron
+- `.github/workflows/` — CI (lint/test/build) + notify cron
 
 Деплой proxy отдельно:
 

@@ -7,6 +7,12 @@
     },
     "types": ["node"]
   },
-  "include": ["src/**/*", "scripts/**/*", ".astro/types.d.ts"],
+  "include": [
+    "src/**/*",
+    "scripts/**/*",
+    "workers/**/*",
+    "vitest.config.ts",
+    ".astro/types.d.ts"
+  ],
   "exclude": ["dist"]
 }

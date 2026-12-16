@@ -21,6 +21,9 @@ export type MessageKey =
   | "colDate"
   | "colStatus"
   | "colPlace"
+  | "pagePrev"
+  | "pageNext"
+  | "pageOf"
   | "themeToLight"
   | "themeToDark"
   | "githubLabel"
@@ -44,6 +47,9 @@ const messages: Record<Locale, Record<MessageKey, string>> = {
     colDate: "Дата",
     colStatus: "Статус",
     colPlace: "Место",
+    pagePrev: "Назад",
+    pageNext: "Далее",
+    pageOf: "Страница {page} из {pages}",
     themeToLight: "Включить светлую тему",
     themeToDark: "Включить тёмную тему",
     githubLabel: "Репозиторий на GitHub",
@@ -66,6 +72,9 @@ const messages: Record<Locale, Record<MessageKey, string>> = {
     colDate: "Date",
     colStatus: "Status",
     colPlace: "Place",
+    pagePrev: "Previous",
+    pageNext: "Next",
+    pageOf: "Page {page} of {pages}",
     themeToLight: "Switch to light theme",
     themeToDark: "Switch to dark theme",
     githubLabel: "GitHub repository",
@@ -88,6 +97,9 @@ const messages: Record<Locale, Record<MessageKey, string>> = {
     colDate: "Data",
     colStatus: "Status",
     colPlace: "Miejsce",
+    pagePrev: "Wstecz",
+    pageNext: "Dalej",
+    pageOf: "Strona {page} z {pages}",
     themeToLight: "Włącz jasny motyw",
     themeToDark: "Włącz ciemny motyw",
     githubLabel: "Repozytorium na GitHub",

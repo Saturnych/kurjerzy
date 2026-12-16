@@ -1,13 +1,12 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseChatIds } from "../src/lib/chat-ids.ts";
+import { fetchAllStatuses } from "../src/lib/fetch-all-statuses.ts";
 import { localizeStatuses } from "../src/lib/localize-statuses.ts";
 import {
   appTrackingUrl,
   latestStatus,
-  parseStatuses,
   statusFingerprint,
-  trackingUrl,
   type TrackingStatus,
 } from "../src/lib/parse-statuses.ts";
 import { translatePolishText } from "../workers/translate.ts";
@@ -62,21 +61,22 @@ async function saveState(
 }
 
 async function fetchStatuses(trackNumber: string): Promise<TrackingStatus[]> {
-  const response = await fetch(trackingUrl(trackNumber), {
-    headers: {
-      "User-Agent": "kurjerzy-tracker-notify/1.0 (+github-actions)",
-      Accept: "text/html,*/*",
-    },
+  return fetchAllStatuses(trackNumber, async (url) => {
+    const response = await fetch(url, {
+      headers: {
+        "User-Agent": "kurjerzy-tracker-notify/1.0 (+github-actions)",
+        Accept: "text/html,*/*",
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error(
+        `Failed to fetch tracking page: HTTP ${response.status} ${response.statusText}`,
+      );
+    }
+
+    return response.text();
   });
-
-  if (!response.ok) {
-    throw new Error(
-      `Failed to fetch tracking page: HTTP ${response.status} ${response.statusText}`,
-    );
-  }
-
-  const html = await response.text();
-  return parseStatuses(html);
 }
 
 function formatTelegramMessage(

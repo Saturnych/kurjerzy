@@ -10,6 +10,13 @@ import {
   localizeStatuses,
   resolveLocalTranslations,
 } from "../lib/localize-statuses";
+import {
+  PAGE_SIZE,
+  clampPage,
+  parsePageParam,
+  slicePage,
+  totalPages,
+} from "../lib/pagination";
 import type { TranslateTarget } from "../lib/translate-statuses";
 import {
   loadBrowserTranslationCache,
@@ -39,7 +46,8 @@ type LastResult =
       kind: "success";
       trackNumber: string;
       source: string;
-      /** Original Polish statuses from kurjerzy.pl */
+      page: number;
+      /** Original Polish statuses from kurjerzy.pl (all pages merged). */
       statuses: TrackingStatus[];
       /** Localized view for the active locale (may equal originals while pending). */
       displayStatuses: TrackingStatus[];
@@ -60,13 +68,62 @@ function setMeta(
   el.textContent = text;
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function currentPageFromUrl(): number {
+  return parsePageParam(new URL(window.location.href).searchParams.get("page"));
+}
+
+function syncTrackPath(trackNumber: string, page = 1): void {
+  const path = `/${encodeURIComponent(trackNumber)}`;
+  const next =
+    page <= 1 ? path : `${path}?page=${encodeURIComponent(String(page))}`;
+  const current = `${window.location.pathname}${window.location.search}`;
+  if (current === next) {
+    return;
+  }
+  window.history.pushState({ trackNumber, page }, "", next);
+}
+
+function renderPager(locale: Locale, page: number, pages: number): string {
+  if (pages <= 1) {
+    return "";
+  }
+
+  const prevDisabled = page <= 1 ? "disabled" : "";
+  const nextDisabled = page >= pages ? "disabled" : "";
+
+  return `
+    <nav class="pager" aria-label="${escapeHtml(t(locale, "pageOf", { page, pages }))}">
+      <button type="button" data-page-action="prev" ${prevDisabled}>
+        ${escapeHtml(t(locale, "pagePrev"))}
+      </button>
+      <span class="pager-status">${escapeHtml(t(locale, "pageOf", { page, pages }))}</span>
+      <button type="button" data-page-action="next" ${nextDisabled}>
+        ${escapeHtml(t(locale, "pageNext"))}
+      </button>
+    </nav>
+  `;
+}
+
 function renderTable(
   container: HTMLElement,
   statuses: TrackingStatus[],
   locale: Locale,
+  page: number,
 ): void {
-  const rows = formatTableRows(statuses);
-  if (rows.length === 0) {
+  const pages = totalPages(statuses.length, PAGE_SIZE);
+  const safePage = clampPage(page, statuses.length, PAGE_SIZE);
+  const rows = formatTableRows(slicePage(statuses, safePage, PAGE_SIZE));
+
+  if (statuses.length === 0) {
     container.innerHTML = "";
     container.hidden = true;
     return;
@@ -96,29 +153,13 @@ function renderTable(
         <tbody>${body}</tbody>
       </table>
     </div>
+    ${renderPager(locale, safePage, pages)}
   `;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
 }
 
 function apiUrl(trackNumber: string): string {
   const params = new URLSearchParams({ number: trackNumber });
   return `/api/track?${params.toString()}`;
-}
-
-function syncTrackPath(trackNumber: string): void {
-  const next = `/${encodeURIComponent(trackNumber)}`;
-  if (window.location.pathname === next) {
-    return;
-  }
-  window.history.pushState({ trackNumber }, "", next);
 }
 
 async function lookup(
@@ -195,16 +236,21 @@ function paintResult(
   }
   if (lastResult.kind === "empty") {
     setMeta(meta, "", "info");
-    renderTable(results, [], locale);
+    renderTable(results, [], locale, 1);
     return;
   }
   if (lastResult.kind === "error") {
     setMeta(meta, lastResult.message, "error");
-    renderTable(results, [], locale);
+    renderTable(results, [], locale, 1);
     return;
   }
 
-  renderTable(results, lastResult.displayStatuses, locale);
+  const page = clampPage(
+    lastResult.page,
+    lastResult.displayStatuses.length,
+    PAGE_SIZE,
+  );
+  renderTable(results, lastResult.displayStatuses, locale, page);
   setMeta(
     meta,
     metaOverride ??
@@ -212,6 +258,24 @@ function paintResult(
         count: lastResult.statuses.length,
       }),
   );
+}
+
+function setPage(
+  page: number,
+  meta: HTMLElement,
+  results: HTMLElement,
+  options: { syncPath?: boolean } = {},
+): void {
+  if (lastResult.kind !== "success") {
+    return;
+  }
+
+  const nextPage = clampPage(page, lastResult.statuses.length, PAGE_SIZE);
+  lastResult = { ...lastResult, page: nextPage };
+  if (options.syncPath !== false) {
+    syncTrackPath(lastResult.trackNumber, nextPage);
+  }
+  paintResult(meta, results, getActiveLocale());
 }
 
 /**
@@ -242,7 +306,6 @@ async function applyLocalization(
   const originals = lastResult.statuses;
   const store = loadBrowserTranslationCache();
 
-  // Instant pass: dictionary + browser cache (no network).
   const local = resolveLocalTranslations(originals, locale, store);
   if (seq !== localizeSeq || lastResult.kind !== "success") {
     return;
@@ -263,7 +326,6 @@ async function applyLocalization(
     return;
   }
 
-  // Slow pass: only unknown phrases.
   try {
     const { statuses, store: nextStore } = await localizeStatuses(
       originals,
@@ -285,7 +347,6 @@ async function applyLocalization(
     if (seq !== localizeSeq || lastResult.kind !== "success") {
       return;
     }
-    // Keep whatever we already showed from dict/cache.
     paintResult(meta, results, locale);
   }
 }
@@ -296,10 +357,11 @@ async function runLookup(
   button: HTMLButtonElement,
   meta: HTMLElement,
   results: HTMLElement,
-  options: { syncPath?: boolean } = {},
+  options: { syncPath?: boolean; page?: number } = {},
 ): Promise<void> {
   const locale = getActiveLocale();
   const normalized = trackNumber.trim();
+  const page = options.page ?? currentPageFromUrl();
 
   if (!normalized) {
     lastResult = { kind: "error", message: t(locale, "enterTrack") };
@@ -315,12 +377,12 @@ async function runLookup(
 
   input.value = normalized;
   if (options.syncPath !== false) {
-    syncTrackPath(normalized);
+    syncTrackPath(normalized, page);
   }
 
   button.disabled = true;
   setMeta(meta, t(locale, "searching"));
-  renderTable(results, [], locale);
+  renderTable(results, [], locale, 1);
 
   try {
     const { statuses, source } = await lookup(normalized, locale);
@@ -333,15 +395,19 @@ async function runLookup(
       return;
     }
 
-    // Show Polish originals immediately so the status is visible ASAP.
+    const safePage = clampPage(page, statuses.length, PAGE_SIZE);
     lastResult = {
       kind: "success",
       trackNumber: normalized,
       source,
+      page: safePage,
       statuses,
       displayStatuses: statuses,
       displayLocale: "pl",
     };
+    if (options.syncPath !== false || safePage !== page) {
+      syncTrackPath(normalized, safePage);
+    }
     paintResult(meta, results, locale);
 
     if (locale !== "pl") {
@@ -374,7 +440,6 @@ export function initTrackForm(root: ParentNode = document): void {
       return;
     }
 
-    // Keep current rows visible; swap language of headers immediately.
     paintResult(meta, results, locale);
 
     if (lastResult.displayLocale === locale) {
@@ -384,27 +449,57 @@ export function initTrackForm(root: ParentNode = document): void {
     void applyLocalization(meta, results, locale);
   });
 
+  results.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) {
+      return;
+    }
+    const action =
+      target.closest<HTMLElement>("[data-page-action]")?.dataset.pageAction;
+    if (!action || lastResult.kind !== "success") {
+      return;
+    }
+    if (action === "prev") {
+      setPage(lastResult.page - 1, meta, results);
+      return;
+    }
+    if (action === "next") {
+      setPage(lastResult.page + 1, meta, results);
+    }
+  });
+
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    void runLookup(input.value, input, button, meta, results);
+    void runLookup(input.value, input, button, meta, results, { page: 1 });
   });
 
   window.addEventListener("popstate", () => {
     const fromPath = trackNumberFromPath(window.location.pathname);
     if (fromPath) {
+      if (
+        lastResult.kind === "success" &&
+        lastResult.trackNumber === fromPath
+      ) {
+        setPage(currentPageFromUrl(), meta, results, { syncPath: false });
+        return;
+      }
       void runLookup(fromPath, input, button, meta, results, {
         syncPath: false,
+        page: currentPageFromUrl(),
       });
       return;
     }
     input.value = "";
     lastResult = { kind: "idle" };
     setMeta(meta, "");
-    renderTable(results, [], getActiveLocale());
+    renderTable(results, [], getActiveLocale(), 1);
   });
 
   const initial = trackNumberFromPath(window.location.pathname);
   if (initial) {
-    void runLookup(initial, input, button, meta, results, { syncPath: false });
+    void runLookup(initial, input, button, meta, results, {
+      syncPath: false,
+      page: currentPageFromUrl(),
+    });
   }
 }

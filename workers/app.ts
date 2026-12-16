@@ -1,10 +1,11 @@
+import { fetchAllStatuses } from "../src/lib/fetch-all-statuses";
 import { isLocale } from "../src/lib/i18n";
 import {
   isTrackNumber,
-  parseStatuses,
   trackNumberFromPath,
   trackingUrl,
 } from "../src/lib/parse-statuses";
+import { PAGE_SIZE, clampPage, totalPages } from "../src/lib/pagination";
 import type { TranslateTarget } from "../src/lib/translate-statuses";
 import { translatePolishText, type AiTranslator } from "./translate";
 
@@ -50,26 +51,27 @@ async function handleTrack(request: Request): Promise<Response> {
     return json({ error: "Invalid track number" }, 400);
   }
 
-  const upstream = await fetch(trackingUrl(trackNumber), {
-    headers: {
-      "User-Agent": "kurjerzy-worker/1.0",
-      Accept: "text/html,*/*",
-    },
-    redirect: "follow",
-  });
-
-  if (!upstream.ok) {
-    return json(
-      {
-        error: `Upstream HTTP ${upstream.status}`,
-        trackNumber,
-      },
-      502,
-    );
+  let statuses;
+  try {
+    statuses = await fetchAllStatuses(trackNumber, async (url) => {
+      const upstream = await fetch(url, {
+        headers: {
+          "User-Agent": "kurjerzy-worker/1.0",
+          Accept: "text/html,*/*",
+        },
+        redirect: "follow",
+      });
+      if (!upstream.ok) {
+        throw new Error(`Upstream HTTP ${upstream.status}`);
+      }
+      return upstream.text();
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Upstream error";
+    return json({ error: message, trackNumber }, 502);
   }
 
-  const html = await upstream.text();
-  const statuses = parseStatuses(html);
+  const pages = totalPages(statuses.length, PAGE_SIZE);
 
   // Always return Polish originals — client shows them immediately and
   // localizes via dictionary / localStorage / /api/translate.
@@ -78,10 +80,13 @@ async function handleTrack(request: Request): Promise<Response> {
     source: trackingUrl(trackNumber),
     locale: "pl",
     translated: false,
+    pageSize: PAGE_SIZE,
+    total: statuses.length,
+    totalPages: pages,
+    page: clampPage(1, statuses.length, PAGE_SIZE),
     statuses,
   });
 }
-
 async function handleTranslate(request: Request, env: Env): Promise<Response> {
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: CORS });
@@ -115,7 +120,7 @@ async function handleTranslate(request: Request, env: Env): Promise<Response> {
         .map((value) => value.trim())
         .filter(Boolean),
     ),
-  ].slice(0, 40);
+  ].slice(0, 80);
 
   const target = lang as TranslateTarget;
   const translations: Record<string, string> = {};

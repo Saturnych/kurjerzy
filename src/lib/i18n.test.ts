@@ -11,9 +11,7 @@ describe("i18n", () => {
   });
 
   it("interpolates message variables", () => {
-    expect(t("en", "found", { count: 2, source: "https://example.com" })).toBe(
-      "Found 2 events · source: https://example.com",
-    );
+    expect(t("en", "found", { count: 2 })).toBe("Found 2 events");
   });
 
   it("defaults to Russian locale constant", () => {

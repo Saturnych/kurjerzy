@@ -2,6 +2,8 @@
 
 Трекинг посылок [kurjerzy.pl](https://www.kurjerzy.pl): веб-форма на Astro и cron в GitHub Actions с уведомлением в Telegram при смене статуса.
 
+Для ИИ-агентов: [AGENTS.md](./AGENTS.md) (и [CLAUDE.md](./CLAUDE.md)).
+
 ## Веб-форма (Cloudflare Workers)
 
 1. Введите трек-номер (например `KJ22001234567`) или откройте `/{TRACK}` / `/{TRACK}?page=2` напрямую.
@@ -38,11 +40,11 @@ npm run build
 npm run deploy       # нужен Cloudflare login / API token
 ```
 
-## Telegram-уведомления (каждый час)
+## Telegram-уведомления (каждые 20 минут)
 
-Workflow [`.github/workflows/notify.yml`](.github/workflows/notify.yml) каждый час:
+Workflow [`.github/workflows/cron-20mins.yml`](.github/workflows/cron-20mins.yml) вызывает reusable [`.github/workflows/notify-tgbot.yml`](.github/workflows/notify-tgbot.yml):
 
-1. тянет `https://www.kurjerzy.pl/t/$TRACK_NUMBER`
+1. собирает статусы с `https://www.kurjerzy.pl/t/$TRACK_NUMBER` (все `?page=N`)
 2. берёт самый свежий статус
 3. сравнивает fingerprint с предыдущим запуском (Actions Cache)
 4. переводит статус/место на русский (словарь + MyMemory) и шлёт в Telegram **только если статус изменился**
@@ -68,7 +70,7 @@ export TELEGRAM_CHAT_ID=111,222
 npm run notify
 ```
 
-Можно также запустить workflow вручную: **Actions → Notify tracking status → Run workflow** (или Cron Hourly). Ручной запуск **всегда** шлёт сообщение в Telegram, даже если статус не изменился (`FORCE_NOTIFY`).
+Можно также запустить workflow вручную: **Actions → Notify tracking status** или **Cron Notifications**. Ручной запуск **всегда** шлёт сообщение в Telegram, даже если статус не изменился (`FORCE_NOTIFY`).
 
 ## Деплой Workers
 
@@ -85,7 +87,8 @@ Workflow [`.github/workflows/deploy-worker.yml`](.github/workflows/deploy-worker
 - `workers/app.ts` — Cloudflare Worker: `/api/track` + раздача Astro assets
 - `workers/kurjerzy-proxy.js` — отдельный CORS-proxy Worker (`kurjerzy-proxy`), снимок с Cloudflare
 - `scripts/notify.ts` — cron-скрипт для Telegram
-- `.github/workflows/` — CI (lint/test/build) + notify cron
+- `.github/workflows/` — CI (PR-only), deploy на `develop`, notify cron (`cron-20mins.yml`)
+- `AGENTS.md` / `CLAUDE.md` — инструкции для ИИ-агентов
 
 Деплой proxy отдельно:
 

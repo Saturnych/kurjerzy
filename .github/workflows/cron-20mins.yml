@@ -1,4 +1,4 @@
-name: Cron Hourly Notifications
+name: Cron Notifications
 
 on:
   schedule:

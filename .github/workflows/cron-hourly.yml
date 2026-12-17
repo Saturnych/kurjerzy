@@ -3,7 +3,8 @@ name: Cron Hourly Notifications
 on:
   schedule:
     # UTC. GitHub can delay schedules under load; keep the interval explicit.
-    - cron: "0 * * * *"
+    #- cron: "0 * * * *"
+    - cron: "*/20 * * * *"
 
   # Manual run also forces a Telegram notify via the reusable workflow input
   workflow_dispatch:

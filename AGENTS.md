@@ -63,22 +63,23 @@ Notify cron локализует статус на **русский** (слов�
 
 ## Карта файлов
 
-| Путь                            | Роль                                                                         |
-| ------------------------------- | ---------------------------------------------------------------------------- |
-| `src/pages/index.astro`         | Единственная страница                                                        |
-| `src/scripts/track-form.ts`     | Lookup, пагинация URL, progressive translate                                 |
-| `src/scripts/ui-chrome.ts`      | Язык / тема                                                                  |
-| `src/lib/parse-statuses.ts`     | Парсер, fingerprint, URL helpers, валидация трека                            |
-| `src/lib/fetch-all-statuses.ts` | Обход upstream `?page=N` + merge                                             |
-| `src/lib/pagination.ts`         | `PAGE_SIZE`, slice/clamp                                                     |
-| `src/lib/localize-statuses.ts`  | Словарь + кеш → отображаемые статусы                                         |
-| `src/lib/site.ts`               | `SITE = https://kurjerzy.ru` (Astro `site` + Telegram links)                 |
-| `workers/app.ts`                | `/api/track`, `/api/translate`, SPA rewrite                                  |
-| `workers/translate.ts`          | Workers AI + MyMemory                                                        |
-| `workers/kurjerzy-proxy.*`      | Отдельный legacy CORS-proxy Worker — деплоить отдельно                       |
-| `scripts/notify.ts`             | Cron: fingerprint, FORCE_NOTIFY, multi chat ID                               |
-| `wrangler.jsonc`                | Worker `kurjerzy`, `assets.directory=./dist`, `run_worker_first`, AI binding |
-| `.env.example`                  | Шаблон для локального `npm run notify` / deploy                              |
+| Путь                                 | Роль                                                                         |
+| ------------------------------------ | ---------------------------------------------------------------------------- |
+| `src/pages/index.astro`              | Единственная страница                                                        |
+| `src/components/YandexMetrika.astro` | Счётчик Яндекс.Метрики (`counterId`, default `115191361`)                    |
+| `src/scripts/track-form.ts`          | Lookup, пагинация URL, progressive translate                                 |
+| `src/scripts/ui-chrome.ts`           | Язык / тема                                                                  |
+| `src/lib/parse-statuses.ts`          | Парсер, fingerprint, URL helpers, валидация трека                            |
+| `src/lib/fetch-all-statuses.ts`      | Обход upstream `?page=N` + merge                                             |
+| `src/lib/pagination.ts`              | `PAGE_SIZE`, slice/clamp                                                     |
+| `src/lib/localize-statuses.ts`       | Словарь + кеш → отображаемые статусы                                         |
+| `src/lib/site.ts`                    | `SITE = https://kurjerzy.ru` (Astro `site` + Telegram links)                 |
+| `workers/app.ts`                     | `/api/track`, `/api/translate`, SPA rewrite                                  |
+| `workers/translate.ts`               | Workers AI + MyMemory                                                        |
+| `workers/kurjerzy-proxy.*`           | Отдельный legacy CORS-proxy Worker — деплоить отдельно                       |
+| `scripts/notify.ts`                  | Cron: fingerprint, FORCE_NOTIFY, multi chat ID                               |
+| `wrangler.jsonc`                     | Worker `kurjerzy`, `assets.directory=./dist`, `run_worker_first`, AI binding |
+| `.env.example`                       | Шаблон для локального `npm run notify` / deploy                              |
 
 Общая логика парсинга/пагинации/переводов живёт в `src/lib/*` и **импортируется** и Worker’ом, и notify — не дублировать.
 

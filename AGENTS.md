@@ -2,6 +2,17 @@
 
 Инструкции для ИИ-агентов. Для людей — см. [README.md](./README.md).
 
+Этот файл — **каноничный** источник правил. Дубли/адаптации:
+
+| Файл                                                                   | Для кого                                          |
+| ---------------------------------------------------------------------- | ------------------------------------------------- |
+| [`CLAUDE.md`](./CLAUDE.md)                                             | Claude Code (`@AGENTS.md`)                        |
+| [`.github/copilot-instructions.md`](./.github/copilot-instructions.md) | GitHub Copilot                                    |
+| [`.cursor/rules/*.mdc`](./.cursor/rules/)                              | Cursor (always + path globs)                      |
+| [`public/llms.txt`](./public/llms.txt)                                 | Внешние веб-агенты → https://kurjerzy.ru/llms.txt |
+
+При смене архитектуры/команд/инвариантов обновляйте сначала `AGENTS.md`, затем краткие копии.
+
 ## Что это
 
 Трекинг посылок [kurjerzy.pl](https://www.kurjerzy.pl):
@@ -80,6 +91,10 @@ Notify cron локализует статус на **русский** (слов�
 | `scripts/notify.ts`                  | Cron: fingerprint, FORCE_NOTIFY, multi chat ID                               |
 | `wrangler.jsonc`                     | Worker `kurjerzy`, `assets.directory=./dist`, `run_worker_first`, AI binding |
 | `.env.example`                       | Шаблон для локального `npm run notify` / deploy                              |
+| `AGENTS.md` / `CLAUDE.md`            | Инструкции для coding-агентов                                                |
+| `.github/copilot-instructions.md`    | GitHub Copilot                                                               |
+| `.cursor/rules/*.mdc`                | Cursor rules (core / workers / frontend)                                     |
+| `public/llms.txt`                    | Публичный llms.txt для веб-агентов                                           |
 
 Общая логика парсинга/пагинации/переводов живёт в `src/lib/*` и **импортируется** и Worker’ом, и notify — не дублировать.
 
@@ -139,6 +154,8 @@ Notify:
 7. Новые фразы статусов — в `status-dictionary.ts` (+ тесты), не хардкодить в UI.
 8. Публичный origin для ссылок — только через `src/lib/site.ts` / Astro `site`.
 9. Proxy Worker (`kurjerzy-proxy`) — отдельный деплой; основной продукт — `kurjerzy` + `workers/app.ts`.
+10. **Яндекс.Метрика** — `src/components/YandexMetrika.astro`; официальный bootstrap не «чинить» под ESLint (файл в ignore).
+11. **`public/llms.txt`** должен оставаться валидным llms.txt (H1 + summary + H2 file lists) и попадать в static deploy.
 
 ## Стиль изменений
 

@@ -1,0 +1,17 @@
+---
+description: Core Kurjerzy project rules for all coding agents
+alwaysApply: true
+---
+
+# Kurjerzy — core
+
+Canonical instructions: `AGENTS.md` (also `CLAUDE.md`, `.github/copilot-instructions.md`).
+
+- Base branch: `develop` (not `main`).
+- Gate before PR: `npm run check`.
+- Stack: Astro 7 static + Cloudflare Worker `kurjerzy` (`workers/app.ts` + `wrangler.jsonc`).
+- Shared domain logic lives in `src/lib/*` — import it from Worker, notify, and client; never copy-paste.
+- Do not commit `.env`, `.last-status.json`, `dist/`, `.wrangler/`, or secrets.
+- After dependency changes, update `package-lock.json` so `npm ci` succeeds.
+- Keep diffs minimal; cover `src/lib` changes with Vitest (`*.test.ts`).
+- Public origin for links: only `src/lib/site.ts` / Astro `site`.

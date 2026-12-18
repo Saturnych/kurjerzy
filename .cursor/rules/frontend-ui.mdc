@@ -1,0 +1,14 @@
+---
+description: Astro UI, fonts, i18n, and client tracking form
+globs: src/**/*.{astro,ts,css},astro.config.mjs
+alwaysApply: false
+---
+
+# Frontend
+
+- Single page: `src/pages/index.astro`. Client logic: `src/scripts/track-form.ts`, `src/scripts/ui-chrome.ts`.
+- Fonts: Astro Fonts API in `astro.config.mjs` + `<Font />` — no `fonts.googleapis.com`. Keep `build.inlineStylesheets: "always"`.
+- Locales: `ru` (default) / `en` / `pl` in `src/lib/i18n.ts`. Status PL→RU/EN: dictionary → localStorage → `/api/translate`.
+- UI pagination: `PAGE_SIZE = 10`, URL `/{TRACK}?page=N`. Do not show upstream source URL above the results table.
+- Preserve existing visual language in `src/styles/global.css`; no redesign unless asked.
+- Analytics: `src/components/YandexMetrika.astro` (counter `115191361`); do not “clean up” the vendor snippet for lint style.

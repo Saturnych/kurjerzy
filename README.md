@@ -2,13 +2,8 @@
 
 Трекинг посылок [kurjerzy.pl](https://www.kurjerzy.pl): веб-форма на Astro и cron в GitHub Actions с уведомлением в Telegram при смене статуса.
 
-Для ИИ-агентов:
-
-- [AGENTS.md](./AGENTS.md) — каноничные инструкции
-- [CLAUDE.md](./CLAUDE.md) — Claude Code
-- [.github/copilot-instructions.md](./.github/copilot-instructions.md) — GitHub Copilot
-- [.cursor/rules/](./.cursor/rules/) — Cursor rules
-- https://kurjerzy.ru/llms.txt — публичный обзор для веб-агентов (`public/llms.txt`)
+**Документация:** [docs/](./docs/README.md)  
+**Для ИИ-агентов:** [AGENTS.md](./AGENTS.md) · [CLAUDE.md](./CLAUDE.md) · [docs/agents.md](./docs/agents.md) · https://kurjerzy.ru/llms.txt
 
 ## Веб-форма (Cloudflare Workers)
 
@@ -94,6 +89,7 @@ Workflow [`.github/workflows/deploy-worker.yml`](.github/workflows/deploy-worker
 - `workers/kurjerzy-proxy.js` — отдельный CORS-proxy Worker (`kurjerzy-proxy`), снимок с Cloudflare
 - `scripts/notify.ts` — cron-скрипт для Telegram
 - `.github/workflows/` — CI (PR-only), deploy на `develop`, notify cron (`cron-20mins.yml`)
+- `docs/` — проектная документация (MD)
 - `AGENTS.md` / `CLAUDE.md` / `.github/copilot-instructions.md` / `.cursor/rules/` — инструкции для ИИ-агентов
 - `public/llms.txt` — публичный llms.txt (https://kurjerzy.ru/llms.txt)
 

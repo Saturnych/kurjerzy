@@ -18,7 +18,7 @@
 
 | Слой             | Технологии                                                         |
 | ---------------- | ------------------------------------------------------------------ |
-| UI               | Astro 7, static `output`, TypeScript                               |
+| UI               | Astro 7, static `output`, TypeScript, Fonts API (self-hosted)      |
 | Worker           | `workers/app.ts`, Wrangler 4, Workers AI binding `AI`              |
 | Тесты / качество | Vitest, ESLint, Prettier                                           |
 | Node             | `.nvmrc` → `24.22.1` (`engines`: `^22.23.4 \|\| ^24.22.1`)         |
@@ -129,14 +129,15 @@ Notify:
 
 ## Инварианты (не ломать)
 
-1. **`wrangler.jsonc` → `assets.run_worker_first: true`** — иначе `/{TRACK}` уйдёт в 404 static вместо SPA rewrite.
-2. **`/api/track` отдаёт полный PL-список** — пагинация UI и перевод на клиенте; не резать статусы на сервере без явной задачи.
-3. **Дедуп upstream pages** — page 2 часто = page 1; не бесконечно крутить страницы.
-4. **Не коммитить** `.env`, `.last-status.json`, `dist/`, `.wrangler/`.
-5. После смены зависимостей — **обновлять `package-lock.json`** (`npm ci` в CI; рассинхрон ломает deploy).
-6. Новые фразы статусов — в `status-dictionary.ts` (+ тесты), не хардкодить в UI.
-7. Публичный origin для ссылок — только через `src/lib/site.ts` / Astro `site`.
-8. Proxy Worker (`kurjerzy-proxy`) — отдельный деплой; основной продукт — `kurjerzy` + `workers/app.ts`.
+1. **Шрифты** — через Astro Fonts API (`astro.config.mjs` `fonts` + `<Font />`), не Google Fonts CDN. CSS инлайнится (`build.inlineStylesheets: "always"`) ради LCP.
+2. **`wrangler.jsonc` → `assets.run_worker_first: true`** — иначе `/{TRACK}` уйдёт в 404 static вместо SPA rewrite.
+3. **`/api/track` отдаёт полный PL-список** — пагинация UI и перевод на клиенте; не резать статусы на сервере без явной задачи.
+4. **Дедуп upstream pages** — page 2 часто = page 1; не бесконечно крутить страницы.
+5. **Не коммитить** `.env`, `.last-status.json`, `dist/`, `.wrangler/`.
+6. После смены зависимостей — **обновлять `package-lock.json`** (`npm ci` в CI; рассинхрон ломает deploy).
+7. Новые фразы статусов — в `status-dictionary.ts` (+ тесты), не хардкодить в UI.
+8. Публичный origin для ссылок — только через `src/lib/site.ts` / Astro `site`.
+9. Proxy Worker (`kurjerzy-proxy`) — отдельный деплой; основной продукт — `kurjerzy` + `workers/app.ts`.
 
 ## Стиль изменений
 

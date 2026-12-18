@@ -1,6 +1,6 @@
 # GitHub Copilot — Kurjerzy
 
-Каноничные инструкции: [`AGENTS.md`](../AGENTS.md) в корне репозитория. Ниже — краткий operational checklist для Copilot.
+Каноничные инструкции: [`AGENTS.md`](../AGENTS.md). Подробные гайды: [`docs/`](../docs/README.md). Ниже — краткий operational checklist для Copilot.
 
 ## Project
 

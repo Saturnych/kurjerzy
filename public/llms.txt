@@ -32,6 +32,10 @@ Kurjerzy is a small tracking front for Polish carrier pages on kurjerzy.pl.
 
 ## Project docs (GitHub)
 
+- [Docs index](https://github.com/Saturnych/kurjerzy/blob/develop/docs/README.md): Full project documentation
+- [Architecture](https://github.com/Saturnych/kurjerzy/blob/develop/docs/architecture.md): UI + Worker + notify
+- [API](https://github.com/Saturnych/kurjerzy/blob/develop/docs/api.md): `/api/track` and `/api/translate`
+- [Getting started](https://github.com/Saturnych/kurjerzy/blob/develop/docs/getting-started.md): Local setup
 - [README](https://github.com/Saturnych/kurjerzy/blob/develop/README.md): Human overview
 - [AGENTS.md](https://github.com/Saturnych/kurjerzy/blob/develop/AGENTS.md): Canonical coding-agent instructions
 - [CLAUDE.md](https://github.com/Saturnych/kurjerzy/blob/develop/CLAUDE.md): Claude Code entry that imports AGENTS.md

@@ -1,17 +1,18 @@
 # AGENTS.md — Kurjerzy tracker
 
-Инструкции для ИИ-агентов. Для людей — см. [README.md](./README.md).
+Инструкции для ИИ-агентов. Для людей — [README.md](./README.md) и подробные гайды в [`docs/`](./docs/README.md).
 
-Этот файл — **каноничный** источник правил. Дубли/адаптации:
+Этот файл — **каноничный** источник правил разработки. Дубли/адаптации:
 
 | Файл                                                                   | Для кого                                          |
 | ---------------------------------------------------------------------- | ------------------------------------------------- |
+| [`docs/`](./docs/README.md)                                            | Человеческая документация проекта                 |
 | [`CLAUDE.md`](./CLAUDE.md)                                             | Claude Code (`@AGENTS.md`)                        |
 | [`.github/copilot-instructions.md`](./.github/copilot-instructions.md) | GitHub Copilot                                    |
 | [`.cursor/rules/*.mdc`](./.cursor/rules/)                              | Cursor (always + path globs)                      |
 | [`public/llms.txt`](./public/llms.txt)                                 | Внешние веб-агенты → https://kurjerzy.ru/llms.txt |
 
-При смене архитектуры/команд/инвариантов обновляйте сначала `AGENTS.md`, затем краткие копии.
+При смене архитектуры/команд/инвариантов обновляйте сначала `AGENTS.md` и соответствующий файл в `docs/`, затем краткие копии.
 
 ## Что это
 
@@ -95,6 +96,7 @@ Notify cron локализует статус на **русский** (слов�
 | `.github/copilot-instructions.md`    | GitHub Copilot                                                               |
 | `.cursor/rules/*.mdc`                | Cursor rules (core / workers / frontend)                                     |
 | `public/llms.txt`                    | Публичный llms.txt для веб-агентов                                           |
+| `docs/*.md`                          | Проектная документация                                                       |
 
 Общая логика парсинга/пагинации/переводов живёт в `src/lib/*` и **импортируется** и Worker’ом, и notify — не дублировать.
 

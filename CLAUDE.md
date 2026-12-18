@@ -4,6 +4,7 @@
 
 Также:
 
+- Документация: [`docs/`](./docs/README.md)
 - GitHub Copilot: [`.github/copilot-instructions.md`](./.github/copilot-instructions.md)
 - Cursor rules: [`.cursor/rules/`](./.cursor/rules/)
 - Публичный обзор для веб-агентов: [`public/llms.txt`](./public/llms.txt) → https://kurjerzy.ru/llms.txt

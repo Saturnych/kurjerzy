@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Kurjerzy — core
 
-Canonical instructions: `AGENTS.md` (also `CLAUDE.md`, `.github/copilot-instructions.md`).
+Canonical instructions: `AGENTS.md`. Human docs: `docs/`. Also `CLAUDE.md`, `.github/copilot-instructions.md`.
 
 - Base branch: `develop` (not `main`).
 - Gate before PR: `npm run check`.

@@ -17,8 +17,7 @@ html[data-theme="light"] {
   --topbar-border: rgba(201, 210, 203, 0.9);
   --glow: rgba(31, 107, 74, 0.12);
   --th-bg: #eef4f0;
-  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", serif;
-  --font-body: "Source Sans 3", "Segoe UI", sans-serif;
+  /* --font-display / --font-body come from Astro <Font /> (self-hosted) */
 }
 
 html[data-theme="dark"] {

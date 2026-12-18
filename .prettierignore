@@ -4,3 +4,5 @@ dist
 node_modules
 package-lock.json
 *.min.js
+# llms.txt is plain markdown without an extension Prettier knows
+public/llms.txt

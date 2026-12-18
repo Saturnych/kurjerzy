@@ -1,0 +1,42 @@
+# Kurjerzy
+
+> Track KurJerzy (kurjerzy.pl) shipments: web UI on https://kurjerzy.ru, same-origin Worker APIs, and Telegram status notifications.
+
+Base URL: https://kurjerzy.ru/
+
+Kurjerzy is a small tracking front for Polish carrier pages on kurjerzy.pl.
+
+### Product
+
+- Enter a track number (e.g. `KJ22001234567`) or open `/{TRACK}` / `/{TRACK}?page=2`.
+- The Worker fetches all upstream status pages, merges unique events, and returns Polish originals.
+- The UI paginates 10 rows per page and can translate statuses to Russian or English.
+- Locales: `ru` (default), `en`, `pl`.
+
+### APIs (same origin)
+
+- `GET /api/track?number={TRACK}` — full status list (JSON, Polish).
+- `POST /api/translate` — body `{ "lang": "ru"|"en", "texts": string[] }` → translations map.
+
+### Notes for agents
+
+- This site is an SPA shell: unknown `/{TRACK}` paths serve `index.html`.
+- Source data comes from `https://www.kurjerzy.pl/t/{TRACK}`; do not scrape aggressively.
+- Repository and coding-agent instructions live on GitHub (see links below).
+
+## Site
+
+- [Home](/): Tracking form and results table
+- [Example tracking page](/KJ22002807965): Deep-link demo
+- [This file](/llms.txt): LLM-oriented site summary
+
+## Project docs (GitHub)
+
+- [README](https://github.com/Saturnych/kurjerzy/blob/develop/README.md): Human overview
+- [AGENTS.md](https://github.com/Saturnych/kurjerzy/blob/develop/AGENTS.md): Canonical coding-agent instructions
+- [CLAUDE.md](https://github.com/Saturnych/kurjerzy/blob/develop/CLAUDE.md): Claude Code entry that imports AGENTS.md
+- [Repository](https://github.com/Saturnych/kurjerzy): Source code
+
+## External
+
+- [kurjerzy.pl tracking](https://www.kurjerzy.pl/): Upstream carrier tracking site

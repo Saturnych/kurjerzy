@@ -1,0 +1,14 @@
+---
+description: Cloudflare Worker API and wrangler invariants
+globs: workers/**/*,wrangler.jsonc,scripts/notify.ts
+alwaysApply: false
+---
+
+# Worker / notify
+
+- Keep `assets.run_worker_first: true` in `wrangler.jsonc` — required so `/{TRACK}` rewrites to the SPA shell.
+- `/api/track` must return the **full** Polish status list (client paginates + translates).
+- Collect upstream pages via `fetchAllStatuses` with fingerprint dedupe; stop on empty / duplicate / short page.
+- `/api/translate`: Workers AI `@cf/meta/m2m100-1.2b`, fallback MyMemory (`workers/translate.ts`).
+- `scripts/notify.ts`: Telegram on fingerprint change unless `FORCE_NOTIFY`; multi chat IDs via `parseChatIds`; RU localization; link with `appTrackingUrl()`.
+- Legacy `workers/kurjerzy-proxy.*` is a separate Worker — deploy only with its own wrangler config.

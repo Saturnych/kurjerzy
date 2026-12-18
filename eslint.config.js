@@ -12,6 +12,8 @@ export default tseslint.config(
       ".wrangler/**",
       "node_modules/**",
       "workers/kurjerzy-proxy.js",
+      // Official Metrika snippet (`arguments` / `var`) — not rewritten for lint
+      "src/components/YandexMetrika.astro",
     ],
   },
   eslint.configs.recommended,

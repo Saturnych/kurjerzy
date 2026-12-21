@@ -71,7 +71,7 @@ GitHub Actions cron ──► scripts/notify.ts ──► Telegram (RU)
 
 UI-строки (кнопки, мета): `src/lib/i18n.ts`, локали `ru` (default) / `en` / `pl`. Тема: `src/lib/theme.ts`.
 
-Notify cron локализует статус на **русский** (словарь + MyMemory, без Workers AI в Actions) и шлёт deep-link на наш сайт (`SITE` из `src/lib/site.ts`).
+Notify cron локализует статусы на **русский**: словарь → `SITE/api/translate` (Workers AI) → MyMemory, и шлёт deep-link на наш сайт (`SITE` из `src/lib/site.ts`).
 
 ## Карта файлов
 
@@ -90,6 +90,7 @@ Notify cron локализует статус на **русский** (слов�
 | `workers/translate.ts`               | Workers AI + MyMemory                                                        |
 | `workers/kurjerzy-proxy.*`           | Отдельный legacy CORS-proxy Worker — деплоить отдельно                       |
 | `src/lib/notify-statuses.ts`         | Выбор новых статусов после маркера + текст Telegram                          |
+| `src/lib/notify-translate.ts`        | Перевод для Telegram: `/api/translate`, затем MyMemory                       |
 | `scripts/notify.ts`                  | Cron: fingerprint, FORCE_NOTIFY, multi chat ID                               |
 | `wrangler.jsonc`                     | Worker `kurjerzy`, `assets.directory=./dist`, `run_worker_first`, AI binding |
 | `.env.example`                       | Шаблон для локального `npm run notify` / deploy                              |

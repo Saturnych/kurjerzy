@@ -25,7 +25,7 @@ API всегда отдаёт польский оригинал. На клиен
 
 ## Notify (Telegram)
 
-Cron локализует все новые статусы на **русский** (словарь + MyMemory, без Workers AI в Actions) перед отправкой.
+Cron локализует все новые статусы на **русский**: словарь, затем `POST https://kurjerzy.ru/api/translate` (Workers AI), запасной вариант — MyMemory. Так доставка вроде `DORĘCZONO` не зависит от дневного лимита MyMemory в GitHub Actions.
 
 ## Правила для разработчиков
 

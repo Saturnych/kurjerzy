@@ -41,7 +41,7 @@
 ```
 Browser ──GET /{TRACK}?page=N──► Worker (run_worker_first)
                 │                 ├─ /api/track     → fetchAllStatuses(kurjerzy.pl)
-                │                 ├─ /api/translate → Workers AI m2m100 → MyMemory
+                │                 ├─ /api/translate → dictionary → AI m2m100 → MyMemory
                 │                 └─ ASSETS (dist/)  → index.html для /{TRACK}
                 │
 GitHub Actions cron ──► scripts/notify.ts ──► Telegram (RU)
@@ -67,11 +67,11 @@ GitHub Actions cron ──► scripts/notify.ts ──► Telegram (RU)
 1. Показать польский оригинал сразу.
 2. Словарь `src/lib/status-dictionary.ts`.
 3. `localStorage` кеш `src/lib/translation-cache.ts`.
-4. Догрузка неизвестных через `POST /api/translate` → `workers/translate.ts` (Workers AI `@cf/meta/m2m100-1.2b`, fallback MyMemory).
+4. Догрузка неизвестных через `POST /api/translate` → `workers/translate.ts`. Если способ вернул исходный текст, пробуется следующий: словарь → Workers AI → MyMemory (`pl`) → для не-польских строк ещё `en`.
 
 UI-строки (кнопки, мета): `src/lib/i18n.ts`, локали `ru` (default) / `en` / `pl`. Тема: `src/lib/theme.ts`.
 
-Notify cron локализует статусы на **русский**: словарь → `SITE/api/translate` (Workers AI) → MyMemory, и шлёт deep-link на наш сайт (`SITE` из `src/lib/site.ts`).
+Notify cron локализует статусы на **русский** как сайт: словарь → `SITE/api/translate`; если перевода нет, локальная цепочка в `workers/translate.ts`. Deep-link на наш сайт (`SITE` из `src/lib/site.ts`).
 
 ## Карта файлов
 
@@ -87,7 +87,7 @@ Notify cron локализует статусы на **русский**: сло�
 | `src/lib/localize-statuses.ts`       | Словарь + кеш → отображаемые статусы                                         |
 | `src/lib/site.ts`                    | `SITE = https://kurjerzy.ru` (Astro `site` + Telegram links)                 |
 | `workers/app.ts`                     | `/api/track`, `/api/translate`, SPA rewrite                                  |
-| `workers/translate.ts`               | Workers AI + MyMemory                                                        |
+| `workers/translate.ts`               | Словарь → Workers AI → MyMemory; при эхе — следующий способ                  |
 | `workers/kurjerzy-proxy.*`           | Отдельный legacy CORS-proxy Worker — деплоить отдельно                       |
 | `src/lib/notify-statuses.ts`         | Выбор новых статусов после маркера + текст Telegram                          |
 | `src/lib/notify-translate.ts`        | Перевод для Telegram: `/api/translate`, затем MyMemory                       |

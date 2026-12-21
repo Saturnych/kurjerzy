@@ -21,7 +21,7 @@
 2. Прочитать fingerprint из `.last-status.json` (в Actions — cache restore/save). Это маркер **последнего уже отправленного** latest.
 3. Собрать все статусы **новее** этого fingerprint (`statusesNewerThan`). Первый запуск без маркера шлёт только latest, чтобы не выгрузить всю историю.
 4. Если новых нет и `FORCE_NOTIFY` выключен — ничего не слать. Manual `FORCE_NOTIFY` без новых событий пересылает latest.
-5. Локализовать description/location всех выбранных статусов на RU (словарь → `/api/translate` → MyMemory).
+5. Локализовать description/location всех выбранных статусов на RU той же цепочкой, что сайт: словарь → `/api/translate`; если перевода нет — локальные запасные способы в `workers/translate.ts`.
 6. Отправить одно сообщение во все chat ID из `TELEGRAM_CHAT_ID` (через запятую): один новый статус — прежний формат; несколько — список newest-first.
 7. Сохранить fingerprint текущего latest.
 

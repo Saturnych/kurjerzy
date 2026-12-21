@@ -5,7 +5,7 @@
 ```
 Browser ──GET /{TRACK}?page=N──► Worker kurjerzy (run_worker_first)
                 │                 ├─ /api/track     → fetchAllStatuses(kurjerzy.pl)
-                │                 ├─ /api/translate → Workers AI m2m100 → MyMemory
+                │                 ├─ /api/translate → dictionary → AI m2m100 → MyMemory
                 │                 └─ ASSETS (dist/)  → index.html для /{TRACK}
                 │
 GitHub Actions cron ──► scripts/notify.ts ──► Telegram (RU)

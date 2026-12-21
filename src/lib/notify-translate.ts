@@ -1,6 +1,9 @@
 import { SITE } from "./site.ts";
 import type { TranslateTarget } from "./translate-statuses.ts";
-import { translatePolishText } from "../../workers/translate.ts";
+import {
+  isUsefulTranslation,
+  translatePolishText,
+} from "../../workers/translate.ts";
 
 const TRANSLATE_PATH = "/api/translate";
 
@@ -9,9 +12,10 @@ type TranslateApiResponse = {
 };
 
 /**
- * Translate notify texts: dictionary misses go to the site Worker
- * (`/api/translate`, Workers AI + MyMemory). If the Worker is unavailable,
- * fall back to MyMemory from the Actions runner.
+ * Translate notify texts the same way the site does after the dictionary:
+ * `POST /api/translate` (dictionary → Workers AI → MyMemory → English pair),
+ * then the same local chain for leftovers if the Worker echoed the source
+ * or was unavailable.
  */
 export async function translateTextsForNotify(
   texts: string[],
@@ -29,11 +33,7 @@ export async function translateTextsForNotify(
 
   for (const text of unique) {
     const translated = fromApi.get(text)?.trim();
-    if (translated && translated !== text) {
-      result.set(text, translated);
-    } else if (translated) {
-      // API echoed the source — still try local fallback in case quota/AI failed.
-      missing.push(text);
+    if (isUsefulTranslation(text, translated)) {
       result.set(text, translated);
     } else {
       missing.push(text);
@@ -42,9 +42,7 @@ export async function translateTextsForNotify(
 
   for (const text of missing) {
     const fallback = (await translatePolishText(text, target)).trim();
-    if (fallback) {
-      result.set(text, fallback);
-    }
+    result.set(text, fallback || text);
   }
 
   return result;
@@ -67,7 +65,7 @@ async function translateViaSiteApi(
     });
     if (!response.ok) {
       console.error(
-        `Notify translate API HTTP ${response.status}; falling back to MyMemory.`,
+        `Notify translate API HTTP ${response.status}; falling back to local translators.`,
       );
       return new Map();
     }

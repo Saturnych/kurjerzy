@@ -68,7 +68,7 @@ Body JSON:
 }
 ```
 
-Перевод: Workers AI `@cf/meta/m2m100-1.2b`, fallback MyMemory (`workers/translate.ts`).
+Перевод: словарь → Workers AI `@cf/meta/m2m100-1.2b` → MyMemory (`workers/translate.ts`). Если шаг вернул исходный текст, берётся следующий способ; строки без польских букв дополнительно пробуют пару `en`.
 
 ## Deep-links (не API, но маршруты Worker)
 

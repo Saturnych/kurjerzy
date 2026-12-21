@@ -46,9 +46,9 @@ npm run deploy       # нужен Cloudflare login / API token
 Workflow [`.github/workflows/cron-20mins.yml`](.github/workflows/cron-20mins.yml) вызывает reusable [`.github/workflows/notify-tgbot.yml`](.github/workflows/notify-tgbot.yml):
 
 1. собирает статусы с `https://www.kurjerzy.pl/t/$TRACK_NUMBER` (все `?page=N`)
-2. берёт самый свежий статус
-3. сравнивает fingerprint с предыдущим запуском (Actions Cache)
-4. переводит статус/место на русский (словарь + MyMemory) и шлёт в Telegram **только если статус изменился**
+2. сравнивает fingerprint последнего статуса с предыдущим запуском (Actions Cache)
+3. собирает **все** статусы, появившиеся после предыдущего уведомления (их может быть несколько)
+4. переводит статус/место на русский (словарь + MyMemory) и шлёт в Telegram **только если есть новые события**
 
 ### Secrets репозитория
 

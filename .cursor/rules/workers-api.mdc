@@ -10,5 +10,5 @@ alwaysApply: false
 - `/api/track` must return the **full** Polish status list (client paginates + translates).
 - Collect upstream pages via `fetchAllStatuses` with fingerprint dedupe; stop on empty / duplicate / short page.
 - `/api/translate`: Workers AI `@cf/meta/m2m100-1.2b`, fallback MyMemory (`workers/translate.ts`).
-- `scripts/notify.ts`: Telegram on fingerprint change unless `FORCE_NOTIFY`; multi chat IDs via `parseChatIds`; RU localization; link with `appTrackingUrl()`.
+- `scripts/notify.ts`: Telegram when there are statuses newer than the saved fingerprint; include **all** new events since the last notify (`src/lib/notify-statuses.ts`); `FORCE_NOTIFY` resends latest if nothing is new; multi chat IDs via `parseChatIds`; RU localization; link with `appTrackingUrl()`.
 - Legacy `workers/kurjerzy-proxy.*` is a separate Worker — deploy only with its own wrangler config.

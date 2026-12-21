@@ -4,8 +4,10 @@ import { parseChatIds } from "../src/lib/chat-ids.ts";
 import { fetchAllStatuses } from "../src/lib/fetch-all-statuses.ts";
 import { localizeStatuses } from "../src/lib/localize-statuses.ts";
 import {
-  appTrackingUrl,
-  latestStatus,
+  formatTelegramMessage,
+  selectStatusesToNotify,
+} from "../src/lib/notify-statuses.ts";
+import {
   statusFingerprint,
   type TrackingStatus,
 } from "../src/lib/parse-statuses.ts";
@@ -33,11 +35,32 @@ function envFlag(name: string): boolean {
   return value === "1" || value === "true" || value === "yes";
 }
 
-async function loadPreviousFingerprint(): Promise<string | null> {
+async function loadPreviousState(
+  trackNumber: string,
+): Promise<StateFile | null> {
   try {
     const raw = await readFile(STATE_FILE, "utf8");
     const parsed = JSON.parse(raw) as Partial<StateFile>;
-    return typeof parsed.fingerprint === "string" ? parsed.fingerprint : null;
+    if (typeof parsed.fingerprint !== "string") {
+      return null;
+    }
+    // A different TRACK_NUMBER must not reuse another parcel's marker.
+    if (
+      typeof parsed.trackNumber === "string" &&
+      parsed.trackNumber !== trackNumber
+    ) {
+      return null;
+    }
+    return {
+      fingerprint: parsed.fingerprint,
+      trackNumber:
+        typeof parsed.trackNumber === "string"
+          ? parsed.trackNumber
+          : trackNumber,
+      status: parsed.status as TrackingStatus,
+      notifiedAt:
+        typeof parsed.notifiedAt === "string" ? parsed.notifiedAt : "",
+    };
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") {
       return null;
@@ -77,22 +100,6 @@ async function fetchStatuses(trackNumber: string): Promise<TrackingStatus[]> {
 
     return response.text();
   });
-}
-
-function formatTelegramMessage(
-  trackNumber: string,
-  status: TrackingStatus,
-): string {
-  return [
-    `Kurjerzy: новый статус для ${trackNumber}`,
-    "",
-    `Дата: ${status.timestamp}`,
-    `Статус: ${status.description}`,
-    `Место: ${status.location}`,
-    `Код: ${status.status}`,
-    "",
-    appTrackingUrl(trackNumber),
-  ].join("\n");
 }
 
 async function sendTelegram(
@@ -148,37 +155,12 @@ async function sendTelegramToAll(
   }
 }
 
-async function main(): Promise<void> {
-  const trackNumber = requiredEnv("TRACK_NUMBER");
-  const botToken = requiredEnv("TELEGRAM_BOT_TOKEN");
-  const chatIds = parseChatIds(requiredEnv("TELEGRAM_CHAT_ID"));
-
-  const statuses = await fetchStatuses(trackNumber);
-  const latest = latestStatus(statuses);
-
-  if (!latest) {
-    console.log(`No statuses found for ${trackNumber}; skipping notify.`);
-    return;
-  }
-
-  const fingerprint = statusFingerprint(latest);
-  const previous = await loadPreviousFingerprint();
-  const forceNotify = envFlag("FORCE_NOTIFY");
-
-  if (!forceNotify && previous === fingerprint) {
-    console.log("Latest status unchanged; skipping Telegram notify.");
-    return;
-  }
-
-  if (forceNotify && previous === fingerprint) {
-    console.log(
-      "FORCE_NOTIFY enabled; sending Telegram notify despite unchanged status.",
-    );
-  }
-
+async function localizeForTelegram(
+  statuses: TrackingStatus[],
+): Promise<TrackingStatus[]> {
   // Fingerprint stays on Polish original; Telegram body is Russian.
   const { statuses: localized } = await localizeStatuses(
-    [latest],
+    statuses,
     "ru",
     {},
     async (texts) => {
@@ -189,16 +171,56 @@ async function main(): Promise<void> {
       return map;
     },
   );
-  const forMessage = localized[0] ?? latest;
+  return localized;
+}
+
+async function main(): Promise<void> {
+  const trackNumber = requiredEnv("TRACK_NUMBER");
+  const botToken = requiredEnv("TELEGRAM_BOT_TOKEN");
+  const chatIds = parseChatIds(requiredEnv("TELEGRAM_CHAT_ID"));
+
+  const statuses = await fetchStatuses(trackNumber);
+  const previous = await loadPreviousState(trackNumber);
+  const forceNotify = envFlag("FORCE_NOTIFY");
+  const selected = selectStatusesToNotify(
+    statuses,
+    previous?.fingerprint ?? null,
+    forceNotify,
+  );
+
+  if (!selected) {
+    console.log(`No statuses found for ${trackNumber}; skipping notify.`);
+    return;
+  }
+
+  if (selected.toSend.length === 0) {
+    console.log("No new statuses since last notify; skipping Telegram notify.");
+    return;
+  }
+
+  if (forceNotify && selected.toSend.length === 1) {
+    const latestFp = statusFingerprint(selected.latest);
+    if (previous?.fingerprint === latestFp) {
+      console.log(
+        "FORCE_NOTIFY enabled; sending Telegram notify despite unchanged status.",
+      );
+    }
+  }
+
+  const forMessage = await localizeForTelegram(selected.toSend);
 
   await sendTelegramToAll(
     botToken,
     chatIds,
     formatTelegramMessage(trackNumber, forMessage),
   );
-  await saveState(trackNumber, latest, fingerprint);
+  await saveState(
+    trackNumber,
+    selected.latest,
+    statusFingerprint(selected.latest),
+  );
   console.log(
-    `Notified ${chatIds.length} chat(s) about new status: ${fingerprint}`,
+    `Notified ${chatIds.length} chat(s) about ${selected.toSend.length} new status(es); latest: ${statusFingerprint(selected.latest)}`,
   );
 }
 

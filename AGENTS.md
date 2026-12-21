@@ -89,6 +89,7 @@ Notify cron локализует статус на **русский** (слов�
 | `workers/app.ts`                     | `/api/track`, `/api/translate`, SPA rewrite                                  |
 | `workers/translate.ts`               | Workers AI + MyMemory                                                        |
 | `workers/kurjerzy-proxy.*`           | Отдельный legacy CORS-proxy Worker — деплоить отдельно                       |
+| `src/lib/notify-statuses.ts`         | Выбор новых статусов после маркера + текст Telegram                          |
 | `scripts/notify.ts`                  | Cron: fingerprint, FORCE_NOTIFY, multi chat ID                               |
 | `wrangler.jsonc`                     | Worker `kurjerzy`, `assets.directory=./dist`, `run_worker_first`, AI binding |
 | `.env.example`                       | Шаблон для локального `npm run notify` / deploy                              |
@@ -141,7 +142,8 @@ Secrets (Actions): `TRACK_NUMBER`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (ч�
 
 Notify:
 
-- Шлёт **только при смене** fingerprint, кроме `FORCE_NOTIFY=true` / ручного запуска.
+- Шлёт **только если есть статусы новее** сохранённого fingerprint, кроме `FORCE_NOTIFY=true` / ручного запуска (тогда без новых событий пересылает latest).
+- В одно сообщение входят **все** новые статусы после предыдущего уведомления (`src/lib/notify-statuses.ts`).
 - Несколько `TELEGRAM_CHAT_ID` — `src/lib/chat-ids.ts`.
 - Ссылка в сообщении: `appTrackingUrl()` → `https://kurjerzy.ru/{TRACK}`.
 
@@ -170,14 +172,14 @@ Notify:
 
 ## Типичные задачи → куда смотреть
 
-| Задача                     | Файлы                                    |
-| -------------------------- | ---------------------------------------- |
-| Парсинг / формат статуса   | `parse-statuses.ts`                      |
-| Сбор всех страниц upstream | `fetch-all-statuses.ts`                  |
-| UI pager / `?page=`        | `pagination.ts`, `track-form.ts`         |
-| Словарь переводов          | `status-dictionary.ts`                   |
-| API track/translate        | `workers/app.ts`, `workers/translate.ts` |
-| Telegram текст / force     | `scripts/notify.ts`                      |
-| Строки UI / локаль         | `i18n.ts`, `ui-chrome.ts`                |
-| Домен ссылок               | `site.ts`                                |
-| CI / cron                  | `.github/workflows/`                     |
+| Задача                     | Файлы                                     |
+| -------------------------- | ----------------------------------------- |
+| Парсинг / формат статуса   | `parse-statuses.ts`                       |
+| Сбор всех страниц upstream | `fetch-all-statuses.ts`                   |
+| UI pager / `?page=`        | `pagination.ts`, `track-form.ts`          |
+| Словарь переводов          | `status-dictionary.ts`                    |
+| API track/translate        | `workers/app.ts`, `workers/translate.ts`  |
+| Telegram текст / force     | `notify-statuses.ts`, `scripts/notify.ts` |
+| Строки UI / локаль         | `i18n.ts`, `ui-chrome.ts`                 |
+| Домен ссылок               | `site.ts`                                 |
+| CI / cron                  | `.github/workflows/`                      |

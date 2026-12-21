@@ -15,7 +15,7 @@
 | [frontend.md](./frontend.md)                           | Astro UI, пагинация, шрифты, тема                           |
 | [i18n-and-translations.md](./i18n-and-translations.md) | Локали UI и перевод статусов PL→RU/EN                       |
 | [upstream.md](./upstream.md)                           | Как парсим kurjerzy.pl и пагинацию upstream                 |
-| [telegram-notify.md](./telegram-notify.md)             | Cron, fingerprint, FORCE_NOTIFY, secrets                    |
+| [telegram-notify.md](./telegram-notify.md)             | Cron, все новые статусы, FORCE_NOTIFY, secrets              |
 | [deploy.md](./deploy.md)                               | Cloudflare Workers, домен, proxy                            |
 | [ci.md](./ci.md)                                       | GitHub Actions workflows                                    |
 | [development.md](./development.md)                     | Команды, тесты, стиль, PR                                   |

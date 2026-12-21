@@ -2,7 +2,7 @@
 
 ## Назначение
 
-Раз в ~20 минут проверять статус трека и слать сообщение в Telegram **только при смене** (кроме принудительного запуска).
+Раз в ~20 минут проверять статус трека и слать сообщение в Telegram **только если появились новые события** (кроме принудительного запуска). За один интервал их может быть несколько — в сообщение попадают **все** статусы после предыдущего уведомления.
 
 Скрипт: [`scripts/notify.ts`](../scripts/notify.ts).
 
@@ -17,12 +17,13 @@
 
 ## Алгоритм
 
-1. `fetchAllStatuses(TRACK_NUMBER)`.
-2. Взять `latestStatus` (первый элемент).
-3. Сравнить fingerprint с `.last-status.json` (в Actions — cache restore/save).
-4. Локализовать description/location на RU.
-5. Отправить во все chat ID из `TELEGRAM_CHAT_ID` (через запятую).
-6. Сохранить новое состояние.
+1. `fetchAllStatuses(TRACK_NUMBER)` — полный список, новые события первыми.
+2. Прочитать fingerprint из `.last-status.json` (в Actions — cache restore/save). Это маркер **последнего уже отправленного** latest.
+3. Собрать все статусы **новее** этого fingerprint (`statusesNewerThan`). Первый запуск без маркера шлёт только latest, чтобы не выгрузить всю историю.
+4. Если новых нет и `FORCE_NOTIFY` выключен — ничего не слать. Manual `FORCE_NOTIFY` без новых событий пересылает latest.
+5. Локализовать description/location всех выбранных статусов на RU.
+6. Отправить одно сообщение во все chat ID из `TELEGRAM_CHAT_ID` (через запятую): один новый статус — прежний формат; несколько — список newest-first.
+7. Сохранить fingerprint текущего latest.
 
 Ссылка в сообщении: `appTrackingUrl(track)` → `https://kurjerzy.ru/{TRACK}` (`src/lib/site.ts`).
 

@@ -55,7 +55,7 @@ GitHub Actions cron ──► scripts/notify.ts ──► Telegram (RU)
 ### Уведомление
 
 1. Cron каждые 20 минут запускает `npm run notify`.
-2. Тот же `fetchAllStatuses`, берётся latest, fingerprint vs `.last-status.json` (Actions Cache).
-3. При изменении (или `FORCE_NOTIFY`) — сообщение в Telegram на русском со ссылкой на kurjerzy.ru.
+2. Тот же `fetchAllStatuses`; fingerprint latest vs `.last-status.json` (Actions Cache).
+3. В Telegram уходят **все** статусы новее маркера (их может быть несколько), на русском, со ссылкой на kurjerzy.ru. `FORCE_NOTIFY` без новых событий пересылает latest.
 
 См. также: [upstream.md](./upstream.md), [api.md](./api.md), [telegram-notify.md](./telegram-notify.md).

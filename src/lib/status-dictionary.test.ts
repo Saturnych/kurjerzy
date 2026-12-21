@@ -19,4 +19,13 @@ describe("dictionaryLookup", () => {
   it("returns null for unknown phrases", () => {
     expect(dictionaryLookup("Nieznany status XYZ", "ru")).toBeNull();
   });
+
+  it("matches delivered status regardless of case and trailing space", () => {
+    expect(dictionaryLookup("DORĘCZONO ", "ru")).toBe("Доставлено");
+    expect(dictionaryLookup("doręczono", "en")).toBe("Delivered");
+  });
+
+  it("translates Yerevan, Armenia as a location", () => {
+    expect(dictionaryLookup("Yerevan, Armenia", "ru")).toBe("Ереван, Армения");
+  });
 });

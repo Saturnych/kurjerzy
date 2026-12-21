@@ -28,4 +28,9 @@ describe("translation cache", () => {
     expect(readTranslationCache("{")).toEqual({});
     expect(readTranslationCache(null)).toEqual({});
   });
+
+  it("does not cache an echoed original", () => {
+    const store = cachePut({}, "ru", "DORĘCZONO", "DORĘCZONO");
+    expect(cacheLookup(store, "ru", "DORĘCZONO")).toBeNull();
+  });
 });

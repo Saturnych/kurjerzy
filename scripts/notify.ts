@@ -3,6 +3,7 @@ import path from "node:path";
 import { parseChatIds } from "../src/lib/chat-ids.ts";
 import { fetchAllStatuses } from "../src/lib/fetch-all-statuses.ts";
 import { localizeStatuses } from "../src/lib/localize-statuses.ts";
+import { translateTextsForNotify } from "../src/lib/notify-translate.ts";
 import {
   formatTelegramMessage,
   selectStatusesToNotify,
@@ -11,7 +12,6 @@ import {
   statusFingerprint,
   type TrackingStatus,
 } from "../src/lib/parse-statuses.ts";
-import { translatePolishText } from "../workers/translate.ts";
 
 const STATE_FILE = path.resolve(process.cwd(), ".last-status.json");
 
@@ -163,13 +163,7 @@ async function localizeForTelegram(
     statuses,
     "ru",
     {},
-    async (texts) => {
-      const map = new Map<string, string>();
-      for (const text of texts) {
-        map.set(text, await translatePolishText(text, "ru"));
-      }
-      return map;
-    },
+    async (texts) => translateTextsForNotify(texts, "ru"),
   );
   return localized;
 }

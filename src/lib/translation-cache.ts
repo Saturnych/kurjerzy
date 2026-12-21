@@ -43,9 +43,14 @@ export function cachePut(
   translated: string,
 ): TranslationCacheStore {
   const key = source.trim();
-  if (!key || !translated.trim()) return store;
+  const value = translated.trim();
+  if (!key || !value) return store;
+  // Echoed originals are misses — keep them out of cache so the next lookup retries.
+  if (key.toLocaleLowerCase("pl-PL") === value.toLocaleLowerCase("pl-PL")) {
+    return store;
+  }
   const bucket = { ...(store[target] ?? {}) };
-  bucket[key] = translated.trim();
+  bucket[key] = value;
   return { ...store, [target]: bucket };
 }
 

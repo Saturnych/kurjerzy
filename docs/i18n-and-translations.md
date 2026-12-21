@@ -19,13 +19,13 @@ API всегда отдаёт польский оригинал. На клиен
 1. Сразу показать PL.
 2. Словарь [`src/lib/status-dictionary.ts`](../src/lib/status-dictionary.ts).
 3. Кеш браузера [`src/lib/translation-cache.ts`](../src/lib/translation-cache.ts) (`localStorage`).
-4. Неизвестные фразы → `POST /api/translate` (Workers AI → MyMemory).
+4. Неизвестные фразы → `POST /api/translate`. Если шаг вернул исходный текст, берётся следующий способ: словарь → Workers AI (`pl`) → MyMemory (`pl`) → для строк без польских букв ещё Workers AI (`en`) и MyMemory (`en`).
 
 Оркестрация: [`src/lib/localize-statuses.ts`](../src/lib/localize-statuses.ts) + `track-form.ts`.
 
 ## Notify (Telegram)
 
-Cron локализует все новые статусы на **русский** (словарь + MyMemory, без Workers AI в Actions) перед отправкой.
+Cron локализует все новые статусы на **русский** той же цепочкой, что и сайт: словарь, затем `POST https://kurjerzy.ru/api/translate`. Если перевода нет или API вернул оригинал, notify повторяет локальные способы (`workers/translate.ts`: словарь, MyMemory `pl`, при необходимости MyMemory `en`).
 
 ## Правила для разработчиков
 
